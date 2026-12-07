@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI basics · Baloise</title>
+<link rel="stylesheet" href="deck.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #000739; }
+  body.deck, body.embed { overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; margin: -540px 0 0 -960px; transform-origin: 50% 50%; }
+  #stage > section { position: absolute; left: 0; top: 0; z-index: 0; width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden; visibility: hidden; }
+  #stage > section > .panel, #stage > section > .side, #stage > section > x-shape { z-index: -1; }
+  #stage > section.on { visibility: visible; }
+  #stage section p, #stage section h1, #stage section h2, #stage section h3 { margin: 0; }
+  x-shape { display: block; }
+  x-shape[kind="ellipse"] { border-radius: 50%; }
+  x-shape[kind="arrow-right"] { clip-path: polygon(0 30%, 55% 30%, 55% 0, 100% 50%, 55% 100%, 55% 70%, 0 70%); }
+
+  /* opbouw: een slide met data-build toont zijn onderdelen één voor één */
+  body.deck .bstep { transition: opacity .35s ease; }
+  body.deck .bstep.pending { opacity: 0; transition: none; } /* verbergen gaat meteen: anders flitsen de onderdelen bij het binnenkomen van de slide */
+  /* een reeks met een antwoord: de juiste keuze kleurt mee met het antwoord */
+  body.deck .keuze { transition: background-color .35s ease, border-color .35s ease, opacity .35s ease; }
+  body.deck section:has(.antw.pending) .keuze { transition: none; }
+  body.deck .mbar { transition: background-color .35s ease, color .35s ease, opacity .35s ease; }
+  body.deck section:has(.antw.pending) .mbar { transition: none; }
+
+  /* voorspellen: het gekozen woord springt in de zin, daarna groeien de balken van de volgende ronde */
+  @keyframes kpop { from { transform: scale(.6); opacity: 0; } }
+  @keyframes kgroei { from { width: 0; } }
+  @keyframes kin { from { opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    body.deck #stage > section.on .frame:not(.pending) .nieuw { animation: kpop .4s cubic-bezier(.2, 1.4, .4, 1) both; }
+    body.deck #stage > section.on .frame:not(.pending) .kf { animation: kgroei .8s cubic-bezier(.2, .7, .2, 1) .45s both; }
+    body.deck #stage > section.on .frame:not(.pending) .kr:nth-child(2) .kf { animation-delay: .6s; }
+    body.deck #stage > section.on .frame:not(.pending) .kr:nth-child(3) .kf { animation-delay: .75s; }
+    body.deck #stage > section.on .frame:not(.pending) .kp { animation: kin .4s ease 1s both; }
+  }
+
+  /* mcp: de robot knippert, de stekker klikt in het stopcontact, de apps springen één voor één aan */
+  .stekker .vonk { opacity: 0; }
+  @keyframes koog { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  @keyframes kpuls { to { transform: scale(1.3); } }
+  @keyframes kplug { from { transform: translateX(-46px); } 70% { transform: translateX(4px); } }
+  @keyframes kled { from { fill: #ffffff; } }
+  @keyframes kvonk { from { opacity: 0; transform: scale(.5); } 40% { opacity: 1; } to { opacity: 0; transform: scale(1.25); } }
+  @keyframes kschuif { from { transform: translateX(-28px); } }
+  @media (prefers-reduced-motion: no-preference) {
+    body.deck #stage > section.on .robot .oog, body.deck #stage > section.on .robot .bol, body.deck #stage > section.on .stekker .vonk { transform-box: fill-box; transform-origin: center; }
+    body.deck #stage > section.on .fcard:not(.pending) .robot:not(.kiest) { animation: kpop .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+    body.deck #stage > section.on .fcard:not(.pending) .robot .oog { animation: koog 3.6s ease 1s infinite; }
+    body.deck #stage > section.on .fcard:not(.pending) .robot .bol { animation: kpuls 1.2s ease-in-out infinite alternate; }
+    body.deck #stage > section.on .fcard:not(.pending) .plug { animation: kplug .55s cubic-bezier(.3, .7, .3, 1) .35s both; }
+    body.deck #stage > section.on .fcard:not(.pending) .led { animation: kled .15s ease .8s both; }
+    body.deck #stage > section.on .fcard:not(.pending) .vonk { animation: kvonk .5s ease-out .8s both; }
+    body.deck #stage > section.on .fcard:not(.pending) .app { animation: kpop .4s cubic-bezier(.2, 1.4, .4, 1) both; }
+    body.deck #stage > section.on .fcard:not(.pending) .app:nth-child(1) { animation-delay: .2s; }
+    body.deck #stage > section.on .fcard:not(.pending) .app:nth-child(2) { animation-delay: .32s; }
+    body.deck #stage > section.on .fcard:not(.pending) .app:nth-child(3) { animation-delay: .44s; }
+    body.deck #stage > section.on .fcard:not(.pending) .app:nth-child(4) { animation-delay: .56s; }
+    body.deck #stage > section.on .fcard:not(.pending) .app:nth-child(5) { animation-delay: .68s; }
+    body.deck #stage > section.on .fcard:not(.pending) .app:nth-child(6) { animation-delay: .8s; }
+    body.deck #stage > section.on#mcp .arr:not(.pending) { animation: kschuif .4s cubic-bezier(.2, .7, .2, 1) both; }
+  }
+
+  /* demo-n8n: de mail vliegt binnen, de agent kiest een tak, de specialist schrijft, de mens vinkt af */
+  @keyframes kvlieg { from { transform: translateX(-70px); opacity: 0; } }
+  @keyframes kflits { 50% { fill: var(--signal); } }
+  @keyframes kschrijf { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes kpen { 0% { transform: translate(-38px, -56px); } 30% { transform: translate(24px, -56px); } 33% { transform: translate(-38px, -28px); } 63% { transform: translate(24px, -28px); } 66% { transform: translate(-38px, 0); } 100% { transform: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    body.deck #stage > section.on :is(.ping, .k, .ok) { transform-box: fill-box; transform-origin: center; }
+    body.deck #stage > section.on .fcard:not(.pending) .env { animation: kvlieg .5s cubic-bezier(.2, .7, .2, 1) .1s both; }
+    body.deck #stage > section.on .fcard:not(.pending) .ping { animation: kpop .4s cubic-bezier(.2, 1.4, .4, 1) .55s both; }
+    body.deck #stage > section.on .fcard:not(.pending) .k3 { animation: kflits .4s ease .5s; }
+    body.deck #stage > section.on .fcard:not(.pending) .k2 { animation: kflits .4s ease .85s; }
+    body.deck #stage > section.on .fcard:not(.pending) .k1 { animation: kled .15s ease 1.25s both, kpop .4s cubic-bezier(.2, 1.4, .4, 1) 1.25s; }
+    body.deck #stage > section.on .fcard:not(.pending) .r { stroke-dasharray: 1; animation: kschrijf .45s linear both; }
+    body.deck #stage > section.on .fcard:not(.pending) .r1 { animation-delay: .3s; }
+    body.deck #stage > section.on .fcard:not(.pending) .r2 { animation-delay: .8s; }
+    body.deck #stage > section.on .fcard:not(.pending) .r3 { animation-delay: 1.29s; animation-duration: .51s; }
+    body.deck #stage > section.on .fcard:not(.pending) .pen { animation: kpen 1.5s linear .3s both; }
+    body.deck #stage > section.on .fcard:not(.pending) .ok { animation: kpop .45s cubic-bezier(.2, 1.4, .4, 1) .4s both; }
+    body.deck #stage > section.on#demo-n8n .arr:not(.pending) { animation: kschuif .4s cubic-bezier(.2, .7, .2, 1) both; }
+  }
+
+  /* brein-tools-context: het brein vonkt, de bladen vallen op een stapel, het gereedschap kruist */
+  .brein .vonk { opacity: 0; }
+  @keyframes kblad { from { translate: 0 -40px; opacity: 0; } }
+  @keyframes kwrik { from { rotate: -14deg; } to { rotate: 6deg; } }
+  @media (prefers-reduced-motion: no-preference) {
+    body.deck #stage > section.on .pic :is(.bol, .vonk, .sleutel, .draaier) { transform-box: fill-box; transform-origin: center; }
+    body.deck #stage > section.on .pic:not(.pending) .brein { animation: kpop .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+    body.deck #stage > section.on .pic:not(.pending) .brein .bol { animation: kpuls 1.2s ease-in-out infinite alternate; }
+    body.deck #stage > section.on .pic:not(.pending) .brein .vonk { animation: kvonk 1.6s ease-out .5s infinite; }
+    body.deck #stage > section.on .pic:not(.pending) .blad { animation: kblad .4s cubic-bezier(.2, .7, .2, 1) both; }
+    body.deck #stage > section.on .pic:not(.pending) .b2 { animation-delay: .18s; }
+    body.deck #stage > section.on .pic:not(.pending) .b3 { animation-delay: .36s; }
+    body.deck #stage > section.on .pic:not(.pending) .kop { animation: kin .3s ease .7s both; }
+    body.deck #stage > section.on .pic:not(.pending) .r { stroke-dasharray: 1; animation: kschrijf .4s linear both; }
+    body.deck #stage > section.on .pic:not(.pending) .r1 { animation-delay: .9s; }
+    body.deck #stage > section.on .pic:not(.pending) .r2 { animation-delay: 1.3s; }
+    body.deck #stage > section.on .pic:not(.pending) .r3 { animation-delay: 1.7s; }
+    body.deck #stage > section.on .pic:not(.pending) .draaier { animation: kpop .4s cubic-bezier(.2, 1.4, .4, 1) .1s both; }
+    body.deck #stage > section.on .pic:not(.pending) .sleutel { animation: kpop .4s cubic-bezier(.2, 1.4, .4, 1) .3s both, kwrik .9s ease-in-out .8s 4 alternate; }
+  }
+
+  /* de punt speelt mee: hij valt als laatste in elke kop, stuitert als bal op een tip, schuift een halte op bij een blokopener
+     en gaat in de pauze aan de wandel. Alleen in de deck: pdf, presentatorweergave en minder-beweging tonen het eindbeeld */
+  @keyframes kpunt { 0% { top: -.6em; opacity: 0; animation-timing-function: cubic-bezier(.5, 0, 1, .5); } 15% { opacity: 1; } 46% { top: 0; animation-timing-function: cubic-bezier(0, .5, .5, 1); } 66% { top: -.15em; animation-timing-function: cubic-bezier(.5, 0, 1, .5); } 84% { top: 0; animation-timing-function: cubic-bezier(0, .5, .5, 1); } 92% { top: -.04em; animation-timing-function: cubic-bezier(.5, 0, 1, .5); } 100% { top: 0; } }
+  @keyframes kbal { 0% { transform: translateY(var(--val, -520px)); animation-timing-function: cubic-bezier(.5, 0, 1, .5); } 42% { transform: translateY(0) scale(1.07, .93); animation-timing-function: cubic-bezier(0, .5, .5, 1); } 62% { transform: translateY(calc(var(--val, -520px) * .13)) scale(1); animation-timing-function: cubic-bezier(.5, 0, 1, .5); } 80% { transform: translateY(0) scale(1.03, .97); animation-timing-function: cubic-bezier(0, .5, .5, 1); } 90% { transform: translateY(calc(var(--val, -520px) * .03)) scale(1); animation-timing-function: cubic-bezier(.5, 0, 1, .5); } 100% { transform: none; } }
+  @keyframes krol { from { transform: translateY(100%); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(0); } }
+  @keyframes kreis { from { transform: translateX(calc(-1 * var(--stap))); } }
+  @keyframes kwoord { from { opacity: 0; } }
+  @keyframes kgluur { from { transform: translateY(380px); } }
+  @keyframes kwiebel { 0% { transform: rotate(-16deg) scale(.6); opacity: 0; } 55% { transform: rotate(7deg) scale(1.04); opacity: 1; } 78% { transform: rotate(-3deg) scale(1); } 100% { transform: none; } }
+  @keyframes kx { to { transform: translateX(1856px); } }
+  @keyframes ky { to { transform: translateY(892px); } }
+  @media (prefers-reduced-motion: no-preference) {
+    /* elke kop: de punt valt als laatste op zijn plaats */
+    body.deck #stage > section.on:not(.pause) :is(h1, h2) .dot { position: relative; animation: kpunt .8s linear .3s both; }
+    /* tip, titel en slot: de bal valt en stuitert uit */
+    body.deck #stage > section.on :is(.tdisc, .tnum) { transform-origin: 50% 100%; animation: kbal .95s linear both; }
+    body.deck #stage > section.on .disc { --val: -960px; transform-origin: 50% 100%; animation: kbal 1.25s linear .15s both; }
+    /* blokopener: het cijfer rolt omhoog, de rode punt schuift een halte op */
+    body.deck #stage > section.on .num { animation: krol .6s cubic-bezier(.2, .8, .2, 1) backwards; }
+    body.deck #stage > section.on .route::after { animation: kreis .7s cubic-bezier(.3, 1.3, .5, 1) .45s backwards; }
+    /* llm-voorspelt: de zin komt woord na woord, de punt als laatste */
+    body.deck #stage > section.on .stroom > span { animation: kwoord .01s linear calc(.5s + var(--i, 0) * .26s) both; }
+    body.deck #stage > section.on:not(.pause) h2.stroom .dot { animation-delay: 2.4s; }
+    /* het bord: de keuzes springen één voor één aan, de robot komt kijken, het vraagteken wiebelt */
+    body.deck #stage > section.on .keuzes > * { animation: kpop .4s cubic-bezier(.2, 1.4, .4, 1) both; }
+    body.deck #stage > section.on .keuzes > :nth-child(1) { animation-delay: .25s; }
+    body.deck #stage > section.on .keuzes > :nth-child(2) { animation-delay: .37s; }
+    body.deck #stage > section.on .keuzes > :nth-child(3) { animation-delay: .49s; }
+    body.deck #stage > section.on .keuzes > :nth-child(4) { animation-delay: .61s; }
+    body.deck #stage > section.on .halte.nu::before { animation: kpop .45s cubic-bezier(.2, 1.4, .4, 1) .4s both; }
+    body.deck #stage > section.on .kijker svg { animation: kgluur .7s cubic-bezier(.2, 1.25, .4, 1) .35s both; }
+    body.deck #stage > section.on .kijker .oog { transform-box: fill-box; transform-origin: center; animation: koog 3.6s ease 1.4s infinite; }
+    body.deck #stage > section.on .vraagteken { transform-origin: 50% 80%; animation: kwiebel .7s ease-out .2s both; }
+    /* tien-tips: de veertien ballen vallen één voor één in de lijst */
+    body.deck #stage > section.on .tcols .sn { animation: kpop .4s cubic-bezier(.2, 1.4, .4, 1) calc(var(--o, 0s) + var(--k, 0) * .07s) both; }
+    .tcols .steps + .steps { --o: .49s; }
+    .tcols .st:nth-child(2) { --k: 1; }
+    .tcols .st:nth-child(3) { --k: 2; }
+    .tcols .st:nth-child(4) { --k: 3; }
+    .tcols .st:nth-child(5) { --k: 4; }
+    .tcols .st:nth-child(6) { --k: 5; }
+    .tcols .st:nth-child(7) { --k: 6; }
+    /* drie-dingen: de roos, de map en het vinkje */
+    body.deck #stage > section.on .pic :is(.ring, .roosje, .schijf) { transform-box: fill-box; transform-origin: center; }
+    body.deck #stage > section.on .pic:not(.pending) .ring { animation: kpop .4s cubic-bezier(.2, 1.4, .4, 1) both; }
+    body.deck #stage > section.on .pic:not(.pending) .rb { animation-delay: .14s; }
+    body.deck #stage > section.on .pic:not(.pending) .roosje { animation: kpop .4s cubic-bezier(.2, 1.4, .4, 1) .42s both; }
+    body.deck #stage > section.on .pic:not(.pending) .schijf { animation: kpop .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+    body.deck #stage > section.on .pic:not(.pending) .haak { stroke-dasharray: 1; animation: kschrijf .35s ease-out .4s both; }
+    /* pauze: de punt verlaat het woord en stuitert rond tot iedereen terug is */
+    body.deck .pause .huge .dot { visibility: hidden; }
+    body.deck .pause .stuiter { display: block; animation: kx 11s linear -6.36s infinite alternate; }
+    body.deck .pause .stuiter::before { animation: ky 6.4s linear -4.39s infinite alternate; }
+  }
+
+  /* tekeningen op de kaarten: een onderdeel komt binnen met een van deze vier bewegingen, --d is zijn vertraging */
+  @keyframes kdraai { to { transform: rotate(360deg); } }
+  @keyframes kbots { 0%, 100% { translate: 0 0; } 45% { translate: 0 52px; } 60% { translate: 0 38px; } 75% { translate: 0 52px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    body.deck #stage > section.on .pic:not(.pending) .spring { transform-box: fill-box; transform-origin: center; animation: kpop .4s cubic-bezier(.2, 1.4, .4, 1) var(--d, 0s) both; }
+    body.deck #stage > section.on .pic:not(.pending) .schrijf { stroke-dasharray: 1; animation: kschrijf .4s linear var(--d, 0s) both; }
+    body.deck #stage > section.on .pic:not(.pending) .komt { animation: kin .3s ease var(--d, 0s) both; }
+    body.deck #stage > section.on .pic:not(.pending) .valt { animation: kblad .4s cubic-bezier(.2, .7, .2, 1) var(--d, 0s) both; }
+    /* regels-of-ai: de raderen draaien in elkaar (het rode puzzelstuk valt met .valt op zijn plaats) */
+    body.deck #stage > section.on .pic:not(.pending) .rad1 { transform-box: view-box; transform-origin: 107px 139px; animation: kdraai 12s linear infinite; }
+    body.deck #stage > section.on .pic:not(.pending) .rad2 { transform-box: view-box; transform-origin: 192.7px 72px; animation: kdraai 7.2s linear infinite reverse; }
+    body.deck #stage > section.on .pic:not(.pending) .rad3 { transform-box: view-box; transform-origin: 265.6px 133.2px; animation: kdraai 9.6s linear infinite; }
+    /* misser-oorzaken: de vage roos staat niet stil, het blokje past niet in het gat */
+    body.deck #stage > section.on .pic:not(.pending) .zwerf { transform-box: fill-box; transform-origin: center; animation: kdraai 26s linear infinite; }
+    body.deck #stage > section.on .pic:not(.pending) .zw2 { animation-duration: 19s; animation-direction: reverse; }
+    body.deck #stage > section.on .pic:not(.pending) .blokje { animation: kbots 1.5s ease-in-out .5s 2; }
+    /* tijdlijn: de lijn kronkelt naar de volgende halte, de halte springt aan, dan komt de tekst */
+    body.deck #stage > section.on .tstop:not(.pending) .tseg path { stroke-dasharray: 1; animation: kschrijf .7s ease-in-out both; }
+    body.deck #stage > section.on .tstop:not(.pending) .tpunt { animation: kpop .4s cubic-bezier(.2, 1.4, .4, 1) .6s both; }
+    body.deck #stage > section.on .tstop:not(.pending) .tlab { animation: kin .35s ease .75s both; }
+  }
+
+  /* afdrukken of bewaren als pdf: index.html?print */
+  body.print { background: #fff; overflow: visible; }
+  body.print #stage { position: static; margin: 0; transform: none; width: auto; height: auto; }
+  body.print #stage > section { position: relative; visibility: visible; page-break-after: always; break-after: page; }
+  @page { size: 1920px 1080px; margin: 0; }
+
+  /* presentatorweergave: index.html?presenter */
+  body.presenter { background: #000739; color: #ffffff; font-family: 'Baloise Create Text', Arial, sans-serif; overflow: hidden; }
+  .pv { display: grid; grid-template-columns: 1fr 480px; grid-template-rows: auto 1fr; gap: 28px; height: 100vh; padding: 24px 28px; box-sizing: border-box; }
+  .pv .ptop { grid-column: 1 / 3; display: flex; justify-content: space-between; align-items: baseline; font-size: 20px; }
+  .pv .clock { font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 40px; color: #b8b2ff; }
+  .pv .left { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .pv .notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 28px; overflow: auto; }
+  .pv .notes li { font-size: 40px; line-height: 1.25; padding-left: 36px; position: relative; }
+  .pv .notes li::before { content: ''; position: absolute; left: 0; top: .42em; width: 16px; height: 16px; border-radius: 50%; background: #b8b2ff; }
+  .pv .notes .leeg { color: rgba(255,255,255,.3); padding: 0; }
+  .pv .notes .leeg::before { display: none; }
+  .pv .right { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .pv .right .label + iframe { margin-bottom: 16px; }
+  .pv iframe { border: 0; width: 100%; aspect-ratio: 16 / 9; background: #000739; }
+  .pv iframe.next { width: 75%; opacity: .8; }
+  .pv .label { font-size: 14px; color: rgba(255,255,255,.6); }
+  .pv .ptop button { font: inherit; font-size: 14px; color: #ffffff; background: none; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+  .toc { position: fixed; inset: 0; background: #000739; overflow: auto; padding: 32px 40px; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px 40px; align-items: start; }
+  .toc[hidden] { display: none; }
+  .toc h4 { margin: 0 0 6px; font: 700 15px 'Baloise Create Headline', Arial, sans-serif; color: #b8b2ff; }
+  .toc a { display: flex; gap: 10px; padding: 4px 8px; margin: 0 -8px; border-radius: 4px; color: #ffffff; text-decoration: none; font-size: 16px; line-height: 1.3; cursor: pointer; }
+  .toc a i { font-style: normal; color: rgba(255,255,255,.4); min-width: 2ch; text-align: right; }
+  .toc a:hover { background: rgba(255,255,255,.1); }
+  .toc a.cur { background: #b8b2ff; color: #000d6e; }
+  .toc a.cur i { color: #000d6e; }
+  .help { position: fixed; right: 16px; bottom: 12px; color: rgba(255,255,255,.35); font: 13px Arial, sans-serif; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section id="cover" class="s ink cover" data-transition="fade">
+<x-shape kind="ellipse" class="disc"></x-shape>
+<p class="eyebrow">AI basics</p>
+<h1 class="mega">van eerste<br>vraag tot<br>werkende<br>tool<span class="dot">.</span></h1>
+<p class="lead">Baloise · 17/12/2026</p>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="agenda" class="s content" data-transition="fade">
+<p class="eyebrow">Vandaag</p>
+<h2>van n00b tot held, in drie delen<span class="dot">.</span></h2>
+<div class="cols blokken"><div class="col"><p class="k">Blok 1 tot 5</p><h3>de basis</h3><p class="li">Machine learning en gen AI</p><p class="li">Wat is een LLM</p><p class="li">Regels of AI</p><p class="li">Van prompt naar context</p><p class="li">Welk model voor welke taak</p><p class="rust">pauze</p></div><div class="col"><p class="k">Blok 6 tot 8</p><h3>gevorderd</h3><p class="li">Wat is een agent, en Claude als agent</p><p class="li">Demo: Claude bedient Chrome</p><p class="li">Een website bouwen en delen</p></div><div class="col"><p class="k">Blok 9 en 10</p><h3>afsluiting</h3><p class="li">Veilig en verstandig werken</p><p class="li">Van prompt tot graph</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="b1" class="s ink opener" data-transition="fade">
+<div class="route" style="--n: 1"></div>
+<div class="otop"><p class="eyebrow">Blok 1</p><p class="num">01</p></div>
+<h1>machine learning<br>en gen AI<span class="dot">.</span></h1>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="hoe-lang" class="s act" data-transition="fade">
+<div class="side dark"></div>
+<p class="sideword">peiling</p>
+<p class="vraagteken" aria-hidden="true">?</p>
+<p class="eyebrow">01 · Peiling</p>
+<div class="grow"><h2>hoe lang bestaat<br>AI al?</h2><div class="subs"><p class="sub">Roep een getal.</p><p class="sub">Twee jaar? Tien? Vijftig?</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tijdlijn" class="s content" data-transition="fade" data-build>
+<p class="eyebrow">01 · Tijdlijn</p>
+<h2>AI bestaat al zeventig jaar<span class="dot">.</span></h2>
+<div class="tlijn">
+<svg class="tdefs" aria-hidden="true"><defs><linearGradient id="tovergang" gradientUnits="userSpaceOnUse" x1="1084" y1="0" x2="1116" y2="0"><stop offset="0" stop-color="#000d6e"/><stop offset="1" stop-color="var(--signal)"/></linearGradient></defs></svg>
+<div class="tzone tpred"><p class="k">Predictieve AI</p><p class="tzt">Voorspelt een cijfer of een label, uit data of uit taal (NLP).</p></div>
+<div class="tzone tgen"><p class="k">Generatieve AI</p><p class="tzt">Maakt zelf iets: tekst, beeld, code.</p></div>
+<div class="tstop tboven" style="--x: 48px"><svg class="tseg" viewBox="0 0 1664 640" aria-hidden="true"><path pathLength="1" d="M6 330 H48"/></svg><span class="tpunt"></span><div class="tlab"><p class="k">1956</p><h3>dammen</h3><p class="t">Een computer leert zelf dammen.</p></div></div>
+<div class="tstop" style="--x: 262px"><svg class="tseg" viewBox="0 0 1664 640" aria-hidden="true"><path pathLength="1" d="M48 330 C100 330 120 300 140 338 C156 372 112 392 102 360 C92 326 156 300 184 340 C206 376 220 420 262 420"/></svg><p class="twinter">AI-winter</p><span class="tpunt"></span><div class="tlab"><p class="k">Jaren 90</p><h3>handschrift</h3><p class="t">Leest de cijfers op cheques.</p></div></div>
+<div class="tstop tboven" style="--x: 476px"><svg class="tseg" viewBox="0 0 1664 640" aria-hidden="true"><path pathLength="1" d="M262 420 C369 420 369 330 476 330"/></svg><span class="tpunt"></span><div class="tlab"><p class="k">Jaren 2000</p><h3>big data</h3><p class="t">Voorspelt spam en fraude.</p></div></div>
+<div class="tstop" style="--x: 690px"><svg class="tseg" viewBox="0 0 1664 640" aria-hidden="true"><path pathLength="1" d="M476 330 C583 330 583 420 690 420"/></svg><span class="tpunt"></span><div class="tlab"><p class="k">2006 <span class="tnlp">NLP</span></p><h3>vertalen</h3><p class="t">Google Translate leert uit teksten.</p></div></div>
+<div class="tstop tboven" style="--x: 860px"><svg class="tseg" viewBox="0 0 1664 640" aria-hidden="true"><path pathLength="1" d="M690 420 C775 420 775 330 860 330"/></svg><span class="tpunt"></span><div class="tlab"><p class="k">2011 <span class="tnlp">NLP</span></p><h3>Siri</h3><p class="t">Verstaat wat je zegt.</p></div></div>
+<div class="tstop tg" style="--x: 1156px"><svg class="tseg" viewBox="0 0 1664 640" aria-hidden="true"><path pathLength="1" stroke="url(#tovergang)" d="M860 330 C1010 330 1006 420 1156 420"/></svg><span class="tpunt"></span><div class="tlab"><p class="k">2017</p><h3>transformer</h3><p class="t">De T in GPT, de basis van elk LLM.</p></div></div>
+<div class="tstop tboven tg tlaatst" style="--x: 1406px"><svg class="tseg" viewBox="0 0 1664 640" aria-hidden="true"><path pathLength="1" d="M1156 420 C1284 420 1278 330 1406 330 C1520 330 1560 390 1664 390"/></svg><span class="tpunt"></span><div class="tlab"><p class="k">2022</p><h3>ChatGPT</h3><p class="t">OpenAI brengt gen AI bij iedereen.</p></div></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="ai-in-je-dag" class="s act" data-transition="fade">
+<div class="side dark"></div>
+<p class="sideword">peiling</p>
+<p class="vraagteken" aria-hidden="true">?</p>
+<p class="eyebrow">01 · Peiling</p>
+<div class="grow"><h2>wie gebruikte<br>deze week AI<br>voor het werk?</h2><div class="subs"><p class="sub">Steek je hand op.</p><p class="sub">En waarvoor?</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="b2" class="s ink opener" data-transition="fade">
+<div class="route" style="--n: 2"></div>
+<div class="otop"><p class="eyebrow">Blok 2</p><p class="num">02</p></div>
+<h1>wat is een LLM<span class="dot">.</span></h1>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="llm-voorspelt" class="s statement red" data-transition="fade">
+<div class="panel"></div>
+<p class="tag">02 · De kern</p>
+<div class="grow"><h2 class="big b2 stroom"><span style="--i: 0">een</span> <span style="--i: 1">LLM</span> <span style="--i: 2">voorspelt</span><br><span style="--i: 3">het</span> <span style="--i: 4">volgende</span> <span style="--i: 5">stukje</span> <span style="--i: 6">tekst</span><span class="dot">.</span></h2></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tokens" class="s content" data-transition="fade">
+<p class="eyebrow">02 · Tokens</p>
+<h2>het werkt in tokens: stukjes woord<span class="dot">.</span></h2>
+<div class="grow"><div class="chips"><p class="chip">De</p><p class="chip">off</p><p class="chip">erte</p><p class="chip">is</p><p class="chip">verst</p><p class="chip">uurd</p><p class="chip hotchip">.</p></div><p class="note">Alles wat je typt, uploadt en terugkrijgt, telt mee.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="geen-databank" class="s statement" data-transition="fade">
+<p class="eyebrow">02 · Hoe het werkt</p>
+<div class="grow"><h2 class="big">geen databank.<br>Geen rekenmachine<span class="dot">.</span></h2><p class="sub">Een passend voorstel op basis van geleerde patronen. Controleer of het klopt.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="woord-na-woord" class="s content" data-transition="fade" data-build>
+<p class="eyebrow">02 · Voorspellen</p>
+<h2>woord na woord, op basis<br>van wat er al staat<span class="dot">.</span></h2>
+<div class="grow"><div class="frames">
+<div class="frame"><div class="zin"><p class="wchip">De</p><p class="wchip">offerte</p><p class="wchip">is</p><p class="wchip slot">?</p></div><div class="kans"><div class="kr top"><p class="kw">verstuurd</p><div class="kt"><div class="kf" style="width: 64%"></div></div><p class="kp">64%</p></div><div class="kr"><p class="kw">goedgekeurd</p><div class="kt"><div class="kf" style="width: 22%"></div></div><p class="kp">22%</p></div><div class="kr"><p class="kw">klaar</p><div class="kt"><div class="kf" style="width: 8%"></div></div><p class="kp">8%</p></div></div></div>
+<div class="frame"><div class="zin"><p class="wchip">De</p><p class="wchip">offerte</p><p class="wchip">is</p><p class="wchip nieuw">verstuurd</p><p class="wchip slot">?</p></div><div class="kans"><div class="kr top"><p class="kw">naar</p><div class="kt"><div class="kf" style="width: 58%"></div></div><p class="kp">58%</p></div><div class="kr"><p class="kw">op</p><div class="kt"><div class="kf" style="width: 19%"></div></div><p class="kp">19%</p></div><div class="kr"><p class="kw">door</p><div class="kt"><div class="kf" style="width: 11%"></div></div><p class="kp">11%</p></div></div></div>
+<div class="frame"><div class="zin"><p class="wchip">De</p><p class="wchip">offerte</p><p class="wchip">is</p><p class="wchip">verstuurd</p><p class="wchip nieuw">naar</p><p class="wchip slot">?</p></div><div class="kans"><div class="kr top"><p class="kw">de</p><div class="kt"><div class="kf" style="width: 71%"></div></div><p class="kp">71%</p></div><div class="kr"><p class="kw">onze</p><div class="kt"><div class="kf" style="width: 14%"></div></div><p class="kp">14%</p></div><div class="kr"><p class="kw">mevrouw</p><div class="kt"><div class="kf" style="width: 6%"></div></div><p class="kp">6%</p></div></div></div>
+<div class="frame"><div class="zin"><p class="wchip">De</p><p class="wchip">offerte</p><p class="wchip">is</p><p class="wchip">verstuurd</p><p class="wchip">naar</p><p class="wchip nieuw">de</p><p class="wchip slot">?</p></div><div class="kans"><div class="kr top"><p class="kw">klant</p><div class="kt"><div class="kf" style="width: 77%"></div></div><p class="kp">77%</p></div><div class="kr"><p class="kw">architect</p><div class="kt"><div class="kf" style="width: 11%"></div></div><p class="kp">11%</p></div><div class="kr"><p class="kw">aannemer</p><div class="kt"><div class="kf" style="width: 5%"></div></div><p class="kp">5%</p></div></div></div>
+<div class="frame"><div class="zin"><p class="wchip">De</p><p class="wchip">offerte</p><p class="wchip">is</p><p class="wchip">verstuurd</p><p class="wchip">naar</p><p class="wchip">de</p><p class="wchip nieuw">klant</p><p class="wchip slot">?</p></div><div class="kans"><div class="kr top"><p class="kw">.</p><div class="kt"><div class="kf" style="width: 83%"></div></div><p class="kp">83%</p></div><div class="kr"><p class="kw">en</p><div class="kt"><div class="kf" style="width: 9%"></div></div><p class="kp">9%</p></div><div class="kr"><p class="kw">per</p><div class="kt"><div class="kf" style="width: 4%"></div></div><p class="kp">4%</p></div></div></div>
+</div></div>
+<p class="note">De percentages zijn een voorbeeld.</p>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="zelfzeker" class="s statement ink" data-transition="fade">
+<p class="eyebrow">02 · Het gevolg</p>
+<div class="grow"><h2 class="big">een fout antwoord<br>klinkt even zelfzeker<br>als een juist<span class="dot">.</span></h2></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-bronnen" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">1</p>
+<p class="eyebrow">02 · Tip 1</p>
+<div class="grow"><h2 class="big">vraag om bronnen<br>en klik ze open<span class="dot">.</span></h2><p class="sub">Een bron kun je nakijken. Een zelfzeker antwoord niet.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-rol" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">2</p>
+<p class="eyebrow">02 · Tip 2</p>
+<div class="grow"><h2 class="big">zeg erbij voor wie<br>en waarvoor<span class="dot">.</span></h2><p class="sub">Het model gaat door op wat er al staat. Wat jij erbij zet, stuurt het antwoord.</p><div class="prompt us"><p class="k">Bijvoorbeeld, als user story</p><p class="pt">Als projectleider wil ik een uitnodiging voor de teamreis, zodat mijn collega’s zin krijgen om mee te gaan.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="per-maand" class="s statement ink" data-transition="fade">
+<p class="eyebrow">02 · Wat het kost</p>
+<div class="grow"><h2 class="big b2">je betaalt per maand,<br>niet per vraag<span class="dot">.</span></h2><p class="sub">Maar elke vraag gaat van je limiet af. Is die op, dan wacht je, of betaalt Baloise extra als het dat heeft ingeschakeld.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-samen" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">3</p>
+<p class="eyebrow">02 · Tip 3</p>
+<div class="grow"><h2 class="big">bundel je vragen<br>in één bericht<span class="dot">.</span></h2><p class="sub">Bij elk bericht leest Claude het hele gesprek opnieuw. Vijf losse vragen tellen zwaarder mee voor je limiet dan één bericht met vijf vragen.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-overzicht" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">4</p>
+<p class="eyebrow">02 · Tip 4</p>
+<div class="grow"><h2 class="big">vraag eerst een kort overzicht,<br>dan pas de uitwerking<span class="dot">.</span></h2><p class="sub">Een uitwerking die je niet gebruikt, telt al mee voor je limiet.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="demo-twee-keer" class="s act" data-transition="fade">
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte nu">vraag</span><span class="halte">project</span><span class="halte">voorstel</span><span class="halte">programma</span><span class="halte">skill</span><span class="halte">website</span><span class="halte">rekentool</span><span class="halte">controle</span><span class="halte">design system</span></div></div>
+<p class="eyebrow">02 · Oefening</p>
+<div class="grow"><h2>iedereen typt<br>dezelfde vraag<span class="dot">.</span></h2><div class="prompt"><p class="k">Typ dit</p><p class="pt">Welke vijf teambuildings zijn populair?</p></div><div class="subs"><p class="sub">Leg je antwoord naast dat van je buur. Wat verschilt?</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="b3" class="s ink opener" data-transition="fade">
+<div class="route" style="--n: 3"></div>
+<div class="otop"><p class="eyebrow">Blok 3</p><p class="num">03</p></div>
+<h1>vaste regels<br>of AI<span class="dot">.</span></h1>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="regels-of-ai" class="s content c2" data-transition="fade" data-build>
+<p class="eyebrow">03 · Automatisering naast AI</p>
+<h2>wanneer vaste regels, wanneer AI<span class="dot">.</span></h2>
+<div class="row"><div class="card fill pic"><p class="k">Vaste regels</p><svg class="ill raderen" viewBox="0 0 336 220" aria-hidden="true"><g class="rad1"><g transform="translate(107 139)" fill="#ffffff"><rect x="-10.5" y="-77" width="21" height="26" rx="3" transform="rotate(16)"/><rect x="-10.5" y="-77" width="21" height="26" rx="3" transform="rotate(52)"/><rect x="-10.5" y="-77" width="21" height="26" rx="3" transform="rotate(88)"/><rect x="-10.5" y="-77" width="21" height="26" rx="3" transform="rotate(124)"/><rect x="-10.5" y="-77" width="21" height="26" rx="3" transform="rotate(160)"/><rect x="-10.5" y="-77" width="21" height="26" rx="3" transform="rotate(196)"/><rect x="-10.5" y="-77" width="21" height="26" rx="3" transform="rotate(232)"/><rect x="-10.5" y="-77" width="21" height="26" rx="3" transform="rotate(268)"/><rect x="-10.5" y="-77" width="21" height="26" rx="3" transform="rotate(304)"/><rect x="-10.5" y="-77" width="21" height="26" rx="3" transform="rotate(340)"/><circle r="58"/><circle r="20" fill="var(--signal)"/></g></g><g class="rad2"><g transform="translate(192.7 72)" fill="#ffffff"><rect x="-10.5" y="-50" width="21" height="24" rx="3" transform="rotate(22)"/><rect x="-10.5" y="-50" width="21" height="24" rx="3" transform="rotate(82)"/><rect x="-10.5" y="-50" width="21" height="24" rx="3" transform="rotate(142)"/><rect x="-10.5" y="-50" width="21" height="24" rx="3" transform="rotate(202)"/><rect x="-10.5" y="-50" width="21" height="24" rx="3" transform="rotate(262)"/><rect x="-10.5" y="-50" width="21" height="24" rx="3" transform="rotate(322)"/><circle r="31"/><circle r="11" fill="#000d6e"/></g></g><g class="rad3"><g transform="translate(265.6 133.2)" fill="#ffffff"><rect x="-10.5" y="-63" width="21" height="25" rx="3" transform="rotate(8.5)"/><rect x="-10.5" y="-63" width="21" height="25" rx="3" transform="rotate(53.5)"/><rect x="-10.5" y="-63" width="21" height="25" rx="3" transform="rotate(98.5)"/><rect x="-10.5" y="-63" width="21" height="25" rx="3" transform="rotate(143.5)"/><rect x="-10.5" y="-63" width="21" height="25" rx="3" transform="rotate(188.5)"/><rect x="-10.5" y="-63" width="21" height="25" rx="3" transform="rotate(233.5)"/><rect x="-10.5" y="-63" width="21" height="25" rx="3" transform="rotate(278.5)"/><rect x="-10.5" y="-63" width="21" height="25" rx="3" transform="rotate(323.5)"/><circle r="44"/><circle r="15" fill="#000d6e"/></g></g></svg><div class="cb"><h3>als dit, dan dat</h3><p class="t">Zelfde invoer, zelfde antwoord. Loopt vast op wat niet in de regels staat.</p></div></div><div class="card pic"><p class="k">AI</p><svg class="ill puzzel" viewBox="0 0 336 220" aria-hidden="true"><path d="M28 68 H60.35 A21 21 0 1 1 91.65 68 H128 V108.35 A21 21 0 1 0 128 139.65 V180 H28 Z" fill="#000d6e"/><path d="M228 68 H328 V180 H295.65 A21 21 0 1 1 264.35 180 H228 V139.65 A21 21 0 1 0 228 108.35 Z" fill="#000d6e"/><g class="valt" style="--d: .35s"><path d="M128 68 H228 V108.35 A21 21 0 1 1 228 139.65 V180 H128 V139.65 A21 21 0 1 1 128 108.35 Z" fill="var(--signal)" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/></g></svg><div class="cb"><h3>een passend<br>voorstel</h3><p class="t">Kan om met wat rommelig of nieuw is. Controleer of het klopt.</p></div></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="vuistregel" class="s statement red" data-transition="fade">
+<div class="panel"></div>
+<p class="tag">03 · Vuistregel</p>
+<div class="grow"><h2 class="big">AI stelt op.<br>Software rekent.<br>Een mens kijkt na<span class="dot">.</span></h2></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-formule" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">5</p>
+<p class="eyebrow">03 · Tip 5</p>
+<div class="grow"><h2 class="big">vraag de formule,<br>niet de uitkomst<span class="dot">.</span></h2><p class="sub">Een formule kijk je na. Een uitkomst moet je geloven.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-tabel" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">6</p>
+<p class="eyebrow">03 · Tip 6</p>
+<div class="grow"><h2 class="big">vraag om een tabel<br>die je kunt nalopen<span class="dot">.</span></h2><p class="sub">Opties naast elkaar, één prijs per rij, de bron erbij: zo kijk je rij voor rij na.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-sorteren-1" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord"><div class="keuzes"><span class="keuze juist">vaste regels</span><span class="keuze">AI</span><span class="keuze">allebei</span></div><div class="ronde">1<span>/6</span></div></div>
+<p class="eyebrow">03 · Oefening · taak 1 van 6</p>
+<div class="grow"><h2>het totaal van een offerte narekenen<span class="dot">.</span></h2><div class="subs"><p class="sub">Vaste regels, AI of allebei? Zeg waarom.</p><p class="sub antw"><b>Vaste regels.</b> Het moet exact kloppen: vraag de formule.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-sorteren-2" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord"><div class="keuzes"><span class="keuze">vaste regels</span><span class="keuze">AI</span><span class="keuze juist">allebei</span></div><div class="ronde">2<span>/6</span></div></div>
+<p class="eyebrow">03 · Oefening · taak 2 van 6</p>
+<div class="grow"><h2>een factuur uit<br>een pdf in de<br>boekhouding zetten<span class="dot">.</span></h2><div class="subs"><p class="sub">Vaste regels, AI of allebei? Zeg waarom.</p><p class="sub antw"><b>Allebei.</b> AI leest de pdf, een regel checkt of netto plus btw het totaal geeft.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-sorteren-3" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord"><div class="keuzes"><span class="keuze">vaste regels</span><span class="keuze">AI</span><span class="keuze juist">allebei</span></div><div class="ronde">3<span>/6</span></div></div>
+<p class="eyebrow">03 · Oefening · taak 3 van 6</p>
+<div class="grow"><h2>dubbele klanten<br>opsporen in het<br>klantenbestand<span class="dot">.</span></h2><div class="subs"><p class="sub">Vaste regels, AI of allebei? Zeg waarom.</p><p class="sub antw"><b>Allebei.</b> Zelfde btw-nummer: regels. Een andere schrijfwijze: AI stelt voor, een mens voegt samen.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-sorteren-4" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord"><div class="keuzes"><span class="keuze">vaste regels</span><span class="keuze">AI</span><span class="keuze juist">allebei</span></div><div class="ronde">4<span>/6</span></div></div>
+<p class="eyebrow">03 · Oefening · taak 4 van 6</p>
+<div class="grow"><h2>elke week dezelfde vraag beantwoorden<span class="dot">.</span></h2><div class="subs"><p class="sub">Vaste regels, AI of allebei? Zeg waarom.</p><p class="sub antw"><b>Allebei.</b> Altijd dezelfde vorm: regels. Een vrije mail: AI stelt op, een mens verstuurt.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-sorteren-5" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord"><div class="keuzes"><span class="keuze">vaste regels</span><span class="keuze">AI</span><span class="keuze juist">allebei</span></div><div class="ronde">5<span>/6</span></div></div>
+<p class="eyebrow">03 · Oefening · taak 5 van 6</p>
+<div class="grow"><h2>een vaste klant herinneren aan een te late factuur<span class="dot">.</span></h2><div class="subs"><p class="sub">Vaste regels, AI of allebei? Zeg waarom.</p><p class="sub antw"><b>Allebei.</b> Een regel ziet de termijn, AI schrijft de toon, een mens beslist of de mail vertrekt.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-sorteren-6" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord"><div class="keuzes"><span class="keuze">vaste regels</span><span class="keuze">AI</span><span class="keuze">allebei</span></div><div class="ronde">6<span>/6</span></div></div>
+<p class="eyebrow">03 · Oefening · taak 6 van 6</p>
+<div class="grow"><h2>beslissen of een klant korting krijgt<span class="dot">.</span></h2><div class="subs"><p class="sub">Vaste regels, AI of allebei? Zeg waarom.</p><p class="sub antw"><b>Geen van beide.</b> Een mens beslist. AI vat hoogstens het dossier samen.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="b4" class="s ink opener" data-transition="fade">
+<div class="route" style="--n: 4"></div>
+<div class="otop"><p class="eyebrow">Blok 4</p><p class="num">04</p></div>
+<h1>van prompt naar context<span class="dot">.</span></h1>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="misser" class="s statement red" data-transition="fade">
+<div class="panel"></div>
+<p class="tag">04 · Vraag aan de groep</p>
+<div class="grow"><h2 class="big">wanneer liet AI<br>je in de steek?</h2></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="misser-oorzaken" class="s content c4" data-transition="fade" data-build>
+<p class="eyebrow">04 · Wat ging er mis?</p>
+<h2>vier oorzaken als AI je in de steek laat<span class="dot">.</span></h2>
+<div class="row"><div class="card pic"><p class="k">Eén</p><svg class="ill leeg" viewBox="-14 0 260 220" aria-hidden="true"><path d="M24 58 H100 L120 82 H232 V208 H24 Z" fill="#000d6e"/><rect class="komt" style="--d: .3s" x="70" y="24" width="118" height="150" rx="8" transform="rotate(-5 129 99)" fill="#ffffff" stroke="var(--signal)" stroke-width="7" stroke-dasharray="16 12" stroke-linecap="round"/><path d="M12 118 H244 L232 208 H24 Z" fill="#000d6e"/><rect x="46" y="150" width="62" height="18" rx="4" fill="#ffffff"/></svg><div class="cb"><h3>info ontbrak</h3><p class="t">Claude kende jouw situatie niet.</p></div></div><div class="card fill pic"><p class="k">Twee</p><svg class="ill vaag" viewBox="0 0 260 220" aria-hidden="true"><circle class="zwerf" cx="131" cy="112" r="96" fill="none" stroke="#ffffff" stroke-width="14" stroke-dasharray="34 26"/><circle class="zwerf zw2" cx="131" cy="112" r="56" fill="none" stroke="#ffffff" stroke-width="14" stroke-dasharray="24 20"/><circle cx="131" cy="112" r="17" fill="none" stroke="var(--signal)" stroke-width="10"/></svg><div class="cb"><h3>vage opdracht</h3><p class="t">Doel, materiaal of klaar-criterium ontbrak.</p></div></div><div class="card pic"><p class="k">Drie</p><svg class="ill fout" viewBox="0 0 260 220" aria-hidden="true"><path d="M52 44 H192 Q216 44 216 68 V146 Q216 170 192 170 H112 L64 210 V170 H52 Q28 170 28 146 V68 Q28 44 52 44 Z" fill="#000d6e"/><path class="schrijf" style="--d: .2s" pathLength="1" d="M60 90 H166" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path class="schrijf" style="--d: .55s" pathLength="1" d="M60 128 H138" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><g class="spring" style="--d: 1s"><circle cx="206" cy="50" r="36" fill="var(--signal)" stroke="#ffffff" stroke-width="7"/><path d="M192 36 L220 64 M220 36 L192 64" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div class="cb"><h3>modelfout</h3><p class="t">Het klinkt goed, maar het klopt niet.</p></div></div><div class="card pic"><p class="k">Vier</p><svg class="ill pastniet" viewBox="0 0 260 220" aria-hidden="true"><rect x="28" y="118" width="204" height="92" rx="10" fill="#000d6e"/><circle cx="130" cy="164" r="34" fill="#ffffff"/><g class="blokje"><rect x="90" y="18" width="80" height="80" rx="7" transform="rotate(12 130 58)" fill="var(--signal)"/></g></svg><div class="cb"><h3>past niet</h3><p class="t">De taak vraagt om vaste regels of een mens.</p></div></div></div>
+<p class="note">Alleen de eerste twee los je op met meer context.</p>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="context-kern" class="s statement ink" data-transition="fade">
+<p class="eyebrow">04 · De kern</p>
+<div class="grow"><h2 class="big b2">het model kent de wereld.<br>Jouw situatie moet je geven<span class="dot">.</span></h2></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="contextvenster" class="s content" data-transition="fade" data-build>
+<p class="eyebrow">04 · Contextvenster</p>
+<h2>het werkgeheugen van één gesprek<span class="dot">.</span></h2>
+<div class="grow"><div class="ctx"><div class="cbar"><div class="seg f14 first"><p class="segl">jouw vraag</p></div><div class="seg f30"><p class="segl">bijlagen</p></div><div class="seg f26"><p class="segl">antwoorden</p></div><div class="seg f18"><p class="segl">vervolgvragen</p></div><div class="seg f12 full"><p class="segl">vol</p></div></div><svg class="kop" viewBox="0 0 320 340" aria-hidden="true"><defs><clipPath id="kopklip"><rect x="50" y="56" width="220" height="230" rx="36"/></clipPath></defs><line x1="160" y1="56" x2="160" y2="22" stroke="#000d6e" stroke-width="9" stroke-linecap="round"/><circle cx="160" cy="16" r="12" fill="#000d6e"/><rect x="50" y="56" width="220" height="230" rx="36" fill="#ffffff"/><g clip-path="url(#kopklip)"><rect class="niveau" x="50" y="56" width="220" height="230" fill="var(--signal)"/></g><g class="oogjes"><circle cx="118" cy="128" r="17" fill="#000d6e"/><circle cx="202" cy="128" r="17" fill="#000d6e"/><path d="M122 220 H198" stroke="#000d6e" stroke-width="9" stroke-linecap="round"/></g><g class="kruisjes" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"><path d="M104 114 L132 142 M132 114 L104 142 M188 114 L216 142 M216 114 L188 142"/></g><rect x="50" y="56" width="220" height="230" rx="36" fill="none" stroke="#000d6e" stroke-width="10"/><g class="mors" fill="none" stroke="var(--signal)" stroke-width="20" stroke-linecap="round"><path pathLength="1" d="M92 52 C70 52 40 62 38 104 L38 196 C38 230 22 238 22 262"/><path pathLength="1" d="M228 52 C250 52 280 62 282 100 L282 170 C282 214 298 226 298 262"/></g><ellipse class="plas" cx="160" cy="320" rx="130" ry="14" fill="var(--signal)"/></svg></div><p class="note">In een lang gesprek raken details zoek. Begin op tijd een nieuw.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-een-chat" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">7</p>
+<p class="eyebrow">04 · Tip 7</p>
+<div class="grow"><h2 class="big">één doel,<br>één chat<span class="dot">.</span></h2><p class="sub">In een lang gesprek raken details zoek, en het verbruikt meer.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-bewerk" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">8</p>
+<p class="eyebrow">04 · Tip 8</p>
+<div class="grow"><h2 class="big">niet wat je wou?<br>Bewerk je vraag<span class="dot">.</span></h2><p class="sub">Zo telt het foute antwoord niet meer mee. Voor een kleine verbetering past een vervolgbericht.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="drie-plaatsen" class="s content c3" data-transition="fade" data-build>
+<p class="eyebrow">04 · Context geven</p>
+<h2>drie plaatsen om context te geven<span class="dot">.</span></h2>
+<div class="row"><div class="card pic"><p class="k">Eenmalig</p><svg class="ill typt" viewBox="0 0 260 220" aria-hidden="true"><path d="M52 36 H208 Q232 36 232 60 V146 Q232 170 208 170 H112 L64 210 V170 H52 Q28 170 28 146 V60 Q28 36 52 36 Z" fill="#000d6e"/><circle class="spring" style="--d: .2s" cx="84" cy="103" r="14" fill="#ffffff"/><circle class="spring" style="--d: .35s" cx="130" cy="103" r="14" fill="#ffffff"/><circle class="spring" style="--d: .5s" cx="176" cy="103" r="14" fill="var(--signal)"/></svg><div class="cb"><h3>chat</h3><p class="t">Wat je nu typt en bijvoegt.</p></div></div><div class="card fill pic"><p class="k">Vaste achtergrond</p><svg class="ill projectmap" viewBox="-14 0 260 220" aria-hidden="true"><path d="M24 58 H100 L120 82 H232 V208 H24 Z" fill="#ffffff"/><g fill="#000d6e" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"><rect class="blad b1" x="50" y="26" width="118" height="150" rx="8" transform="rotate(-7 109 101)"/><rect class="blad b2" x="92" y="22" width="118" height="150" rx="8" transform="rotate(6 151 97)"/></g><path d="M12 118 H244 L232 208 H24 Z" fill="#ffffff"/><rect x="46" y="150" width="62" height="18" rx="4" fill="var(--signal)"/></svg><div class="cb"><h3>project</h3><p class="t">Alles wat bij één soort werk hoort.</p></div></div><div class="card pic"><p class="k">Vaste werkwijze</p><svg class="ill lijstje" viewBox="0 0 260 220" aria-hidden="true"><rect x="32" y="12" width="172" height="196" rx="12" fill="#ffffff" stroke="#000d6e" stroke-width="8"/><g class="spring" style="--d: .2s"><rect x="56" y="38" width="36" height="36" rx="7" fill="var(--signal)"/><path d="M65 57 L72 64 L84 49" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path class="schrijf" style="--d: .35s" pathLength="1" d="M112 56 H178" fill="none" stroke="#000d6e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect class="spring" style="--d: .55s" x="59.5" y="95.5" width="29" height="29" rx="5" fill="none" stroke="#000d6e" stroke-width="7"/><path class="schrijf" style="--d: .7s" pathLength="1" d="M112 110 H160" fill="none" stroke="#000d6e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect class="spring" style="--d: .9s" x="59.5" y="149.5" width="29" height="29" rx="5" fill="none" stroke="#000d6e" stroke-width="7"/><path class="schrijf" style="--d: 1.05s" pathLength="1" d="M112 164 H178" fill="none" stroke="#000d6e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="cb"><h3>skill</h3><p class="t">De AI neemt ze erbij wanneer de taak erom vraagt.</p></div></div></div>
+<p class="note">Project en skill zijn de namen bij Claude.</p>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-project" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">9</p>
+<p class="eyebrow">04 · Tip 9</p>
+<div class="grow"><h2 class="big b2">derde keer geplakt?<br>Zet het in een project<span class="dot">.</span></h2><p class="sub">Zo begint elk gesprek, en elke collega, met dezelfde context.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+
+<section id="oef-project" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte nu">project</span><span class="halte">voorstel</span><span class="halte">programma</span><span class="halte">skill</span><span class="halte">website</span><span class="halte">rekentool</span><span class="halte">controle</span><span class="halte">design system</span></div></div>
+<p class="eyebrow">04 · Oefening</p>
+<h2 class="ptitel">maak je project: training<span class="dot">.</span></h2>
+<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Flip-over: aantal collega’s, budget per persoon, afstand.</p></div><div class="st"><p class="sn">2</p><p class="t">Projects › New project. Noem het training.</p></div><div class="st"><p class="sn">3</p><p class="t">Instructions › Add: wie je bent, wat je doet, hoe je je antwoorden wilt.</p></div><div class="st"><p class="sn">4</p><p class="t">Context › Add text content: titel kader reis, met de drie getallen.</p></div><div class="st"><p class="sn">5</p><p class="t">Nieuwe chat in het project: wat is ons budget per persoon?</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-vragen" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">10</p>
+<p class="eyebrow">04 · Tip 10</p>
+<div class="grow"><h2 class="big">laat AI eerst<br>vragen stellen<span class="dot">.</span></h2><p class="sub">Zo haalt het de context op die jij vergat te geven.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="helder-doel" class="s statement red" data-transition="fade">
+<div class="panel"></div>
+<p class="tag">04 · De boodschap</p>
+<div class="grow"><h2 class="big b2">je hoeft geen<br>prompt engineer te zijn.<br>Wees helder over je doel<span class="dot">.</span></h2></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="drie-dingen" class="s content c3" data-transition="fade" data-build>
+<p class="eyebrow">04 · Wat telt</p>
+<h2>geen toverwoorden, wel drie dingen<span class="dot">.</span></h2>
+<div class="row"><div class="card fill pic"><p class="k">Eén</p><svg class="ill roos" viewBox="0 0 260 220" aria-hidden="true"><circle class="ring ra" cx="131" cy="112" r="96" fill="none" stroke="#ffffff" stroke-width="14"/><circle class="ring rb" cx="131" cy="112" r="56" fill="none" stroke="#ffffff" stroke-width="14"/><circle class="roosje" cx="131" cy="112" r="22" fill="var(--signal)"/></svg><div class="cb"><h3>het doel</h3><p class="t">Wat wil je bereiken?</p></div></div><div class="card pic"><p class="k">Twee</p><svg class="ill map" viewBox="-14 0 260 220" aria-hidden="true"><path d="M24 58 H100 L120 82 H232 V208 H24 Z" fill="#000d6e"/><g fill="#ffffff" stroke="#000d6e" stroke-width="6" stroke-linejoin="round"><rect class="blad b1" x="50" y="26" width="118" height="150" rx="8" transform="rotate(-7 109 101)"/><rect class="blad b2" x="92" y="22" width="118" height="150" rx="8" transform="rotate(6 151 97)"/></g><path d="M12 118 H244 L232 208 H24 Z" fill="#000d6e"/><rect x="46" y="150" width="62" height="18" rx="4" fill="var(--signal)"/></svg><div class="cb"><h3>het materiaal</h3><p class="t">Wat hoort erbij?</p></div></div><div class="card pic"><p class="k">Drie</p><svg class="ill vink" viewBox="0 0 260 220" aria-hidden="true"><circle class="schijf" cx="124" cy="112" r="96" fill="var(--signal)"/><path class="haak" pathLength="1" d="M80 114 L112 146 L170 82" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="cb"><h3>klaar</h3><p class="t">Waaraan zie je dat het goed is?</p></div></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-doel" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">project</span><span class="halte nu">voorstel</span><span class="halte">programma</span><span class="halte">skill</span><span class="halte">website</span><span class="halte">rekentool</span><span class="halte">controle</span><span class="halte">design system</span></div></div>
+<p class="eyebrow">04 · Oefening</p>
+<div class="grow"><h2>van vage vraag<br>naar helder doel<span class="dot">.</span></h2><div class="subs"><p class="sub">Wat wil je bereiken?</p><p class="sub">Welk materiaal hoort erbij?</p><p class="sub">Waaraan zie je dat het klaar is?</p><p class="sub antw">Mijn doel: een tweedaagse waar het hele team zin in heeft. De helft wil iets actiefs, twee collega’s eten vegetarisch. Het is klaar als ik drie voorstellen in een tabel heb, met de prijs per persoon, de reistijd en de bronnen. <b class="magie">Stel me eerst de vragen die je nodig hebt, één per keer.</b></p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="b5" class="s ink opener" data-transition="fade">
+<div class="route" style="--n: 5"></div>
+<div class="otop"><p class="eyebrow">Blok 5</p><p class="num">05</p></div>
+<h1>welk model<br>voor welke taak<span class="dot">.</span></h1>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="lichtste-model" class="s statement" data-transition="fade">
+<p class="eyebrow">05 · Modelkeuze</p>
+<div class="grow"><h2 class="big b2">kies het lichtste model<br>dat de taak aankan<span class="dot">.</span></h2><p class="sub">Schakel op als het antwoord tekortschiet.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="modeltrap" class="s content" data-transition="fade" data-build>
+<p class="eyebrow">05 · Bij Claude</p>
+<h2>van licht en snel naar zwaar en traag<span class="dot">.</span></h2>
+<div class="ladder"><div class="rung"><div class="bar w1"><h3>Haiku</h3></div><p class="t">Opzoeken en samenvatten</p></div><div class="rung"><div class="bar w2"><h3>Sonnet</h3></div><p class="t">Dagelijks werk</p></div><div class="rung"><div class="bar w3"><h3>Opus</h3></div><p class="t">Complex werk in meerdere stappen</p></div><div class="rung"><div class="bar w4 hotbar"><h3>Fable</h3></div><p class="t">Het zwaarste, open werk</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="prijs-per-token" class="s content" data-transition="fade" data-build>
+<p class="eyebrow">05 · Prijs per token</p>
+<h2>schrijven kost vijf keer meer dan lezen<span class="dot">.</span></h2>
+<div class="ladder"><div class="rung"><div class="bar w1"><h3>Haiku</h3></div><p class="t">$0,10 in · $0,50 uit</p></div><div class="rung"><div class="bar w2"><h3>Sonnet</h3></div><p class="t">$2 in · $10 uit</p></div><div class="rung"><div class="bar w3"><h3>Opus</h3></div><p class="t">$4 in · $20 uit</p></div><div class="rung"><div class="bar w4 hotbar"><h3>Fable</h3></div><p class="t">$8 in · $40 uit</p></div></div>
+<p class="note">Per miljoen tokens, via de API. Op een abonnement bepaalt dit hoe snel je limiet opraakt.</p>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="inspanning" class="s content c3" data-transition="fade" data-build>
+<p class="eyebrow">05 · Inspanning</p>
+<h2>naast het model kies je de inspanning<span class="dot">.</span></h2>
+<div class="row"><div class="card pic"><p class="k">Laag</p><svg class="ill halter" viewBox="0 0 260 220" aria-hidden="true"><rect x="28" y="171" width="204" height="14" rx="7" fill="#000d6e"/><rect x="98" y="162" width="6" height="32" rx="2" fill="#000d6e"/><rect x="156" y="162" width="6" height="32" rx="2" fill="#000d6e"/><rect class="spring" style="--d: 0.15s" x="76" y="146" width="20" height="64" rx="7" fill="var(--signal)"/><rect class="spring" style="--d: 0.15s" x="164" y="146" width="20" height="64" rx="7" fill="var(--signal)"/></svg><div class="cb"><h3>snel</h3><p class="t">Een mail, een samenvatting, heen en weer praten.</p></div></div><div class="card pic"><p class="k">Midden</p><svg class="ill halter" viewBox="0 0 260 220" aria-hidden="true"><rect x="28" y="151" width="204" height="14" rx="7" fill="#000d6e"/><rect x="98" y="142" width="6" height="32" rx="2" fill="#000d6e"/><rect x="156" y="142" width="6" height="32" rx="2" fill="#000d6e"/><rect class="spring" style="--d: 0.15s" x="76" y="106" width="20" height="104" rx="7" fill="var(--signal)"/><rect class="spring" style="--d: 0.15s" x="164" y="106" width="20" height="104" rx="7" fill="var(--signal)"/><rect class="spring" style="--d: 0.35s" x="54" y="126" width="20" height="64" rx="7" fill="#000d6e"/><rect class="spring" style="--d: 0.35s" x="186" y="126" width="20" height="64" rx="7" fill="#000d6e"/></svg><div class="cb"><h3>dagelijks werk</h3><p class="t">Schrijven, uitzoeken, een document doornemen.</p></div></div><div class="card fill pic"><p class="k">Hoog</p><svg class="ill halter" viewBox="0 0 260 220" aria-hidden="true"><rect x="28" y="128" width="204" height="14" rx="7" fill="#ffffff"/><rect x="98" y="119" width="6" height="32" rx="2" fill="#ffffff"/><rect x="156" y="119" width="6" height="32" rx="2" fill="#ffffff"/><rect class="spring" style="--d: 0.15s" x="76" y="60" width="20" height="150" rx="7" fill="var(--signal)"/><rect class="spring" style="--d: 0.15s" x="164" y="60" width="20" height="150" rx="7" fill="var(--signal)"/><rect class="spring" style="--d: 0.35s" x="54" y="83" width="20" height="104" rx="7" fill="#ffffff"/><rect class="spring" style="--d: 0.35s" x="186" y="83" width="20" height="104" rx="7" fill="#ffffff"/><rect class="spring" style="--d: 0.55s" x="32" y="103" width="20" height="64" rx="7" fill="#ffffff"/><rect class="spring" style="--d: 0.55s" x="208" y="103" width="20" height="64" rx="7" fill="#ffffff"/></svg><div class="cb"><h3>moeilijk werk</h3><p class="t">Veel stappen: een analyse, een onderzoek. Trager en duurder.</p></div></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-model-a" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord"><div class="keuzes"><span class="mbar juist">Haiku</span><span class="mbar">Sonnet</span><span class="mbar">Opus</span><span class="mbar">Fable</span></div><div class="ronde">A</div></div>
+<p class="eyebrow">05 · Oefening · taak A van D</p>
+<div class="grow"><h2>het hotel in drie<br>regels vragen<br>of er plaats is<span class="dot">.</span></h2><div class="subs"><p class="sub">Welk model kies je, en wanneer schakel je op?</p><p class="sub antw"><b>Haiku.</b> Kort en eenvoudig. Klinkt het stroef, dan Sonnet.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-model-b" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord"><div class="keuzes"><span class="mbar juist">Haiku</span><span class="mbar">Sonnet</span><span class="mbar">Opus</span><span class="mbar">Fable</span></div><div class="ronde">B</div></div>
+<p class="eyebrow">05 · Oefening · taak B van D</p>
+<div class="grow"><h2>een hotelcontract<br>van veertig pagina’s<br>samenvatten<span class="dot">.</span></h2><div class="subs"><p class="sub">Welk model kies je, en wanneer schakel je op?</p><p class="sub antw"><b>Haiku.</b> Lang, maar samenvatten is eenvoudig. Mist het details, dan Sonnet.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-model-c" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord"><div class="keuzes"><span class="mbar">Haiku</span><span class="mbar juist">Sonnet</span><span class="mbar">Opus</span><span class="mbar">Fable</span></div><div class="ronde">C</div></div>
+<p class="eyebrow">05 · Oefening · taak C van D</p>
+<div class="grow"><h2>drie voorstellen<br>vergelijken en<br>er één aanraden<span class="dot">.</span></h2><div class="subs"><p class="sub">Welk model kies je, en wanneer schakel je op?</p><p class="sub antw"><b>Sonnet.</b> Vergelijken en kiezen vraagt redeneren. Schiet het tekort, dan Opus.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-model-d" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord"><div class="keuzes"><span class="mbar">Haiku</span><span class="mbar">Sonnet</span><span class="mbar juist">Opus</span><span class="mbar">Fable</span></div><div class="ronde">D</div></div>
+<p class="eyebrow">05 · Oefening · taak D van D</p>
+<div class="grow"><h2>de hele tweedaagse<br>uitwerken: vervoer,<br>programma, budget<br>en een regenplan<span class="dot">.</span></h2><div class="subs"><p class="sub">Welk model kies je, en wanneer schakel je op?</p><p class="sub antw"><b>Opus.</b> Veel stappen die op elkaar steunen. Sluit het plan niet, dan Fable.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="koffie" class="s content c2" data-transition="fade" data-build>
+<p class="eyebrow">05 · Model en inspanning</p>
+<h2>het model is hoe slim iemand is,<br>de inspanning hoe wakker<span class="dot">.</span></h2>
+<div class="row"><div class="card pic"><p class="k">Lage inspanning</p><svg class="ill wakker" viewBox="0 0 260 220" aria-hidden="true"><path d="M28 96 H148 V168 A40 40 0 0 1 108 208 H68 A40 40 0 0 1 28 168 Z" fill="#000d6e"/><path d="M148 116 H158 A26 26 0 0 1 158 168 H148" fill="none" stroke="#000d6e" stroke-width="14"/><path class="spring" style="--d: 0.35s" d="M172 66 H204 L172 102 H204" fill="none" stroke="var(--signal)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path class="spring" style="--d: 0.6s" d="M214 24 H236 L214 50 H236" fill="none" stroke="var(--signal)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="cb"><h3>net wakker</h3><p class="t">Dezelfde persoon, maar snel en kort door de bocht.</p></div></div><div class="card fill pic"><p class="k">Hoge inspanning</p><svg class="ill koffies" viewBox="0 0 260 220" aria-hidden="true"><g class="spring" style="--d: 0.15s"><path d="M28 164 H78 V192 A16 16 0 0 1 62 208 H44 A16 16 0 0 1 28 192 Z" fill="#ffffff"/><path d="M78 172 H82 A12 12 0 0 1 82 196 H78" fill="none" stroke="#ffffff" stroke-width="7"/></g><g class="spring" style="--d: 0.15s"><path d="M100 164 H150 V192 A16 16 0 0 1 134 208 H116 A16 16 0 0 1 100 192 Z" fill="#ffffff"/><path d="M150 172 H154 A12 12 0 0 1 154 196 H150" fill="none" stroke="#ffffff" stroke-width="7"/></g><g class="spring" style="--d: 0.15s"><path d="M172 164 H222 V192 A16 16 0 0 1 206 208 H188 A16 16 0 0 1 172 192 Z" fill="#ffffff"/><path d="M222 172 H226 A12 12 0 0 1 226 196 H222" fill="none" stroke="#ffffff" stroke-width="7"/></g><g class="spring" style="--d: 0.35s"><path d="M64 116 H114 V144 A16 16 0 0 1 98 160 H80 A16 16 0 0 1 64 144 Z" fill="#ffffff"/><path d="M114 124 H118 A12 12 0 0 1 118 148 H114" fill="none" stroke="#ffffff" stroke-width="7"/></g><g class="spring" style="--d: 0.35s"><path d="M136 116 H186 V144 A16 16 0 0 1 170 160 H152 A16 16 0 0 1 136 144 Z" fill="#ffffff"/><path d="M186 124 H190 A12 12 0 0 1 190 148 H186" fill="none" stroke="#ffffff" stroke-width="7"/></g><g class="spring" style="--d: 0.55s"><path d="M100 68 H150 V96 A16 16 0 0 1 134 112 H116 A16 16 0 0 1 100 96 Z" fill="var(--signal)"/><path d="M150 76 H154 A12 12 0 0 1 154 100 H150" fill="none" stroke="var(--signal)" stroke-width="7"/></g></svg><div class="cb"><h3>zes koffies op</h3><p class="t">Dezelfde persoon, gemotiveerd en grondig. Trager en duurder.</p></div></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tools-naast-elkaar" class="s content c6" data-transition="fade" data-build>
+<p class="eyebrow">05 · De tools naast elkaar</p>
+<h2>zes namen die je zult horen<span class="dot">.</span></h2>
+<div class="rows"><div class="row"><div class="card"><p class="k">Anthropic</p><img class="mark" src="props/logos/claude.svg" alt=""><div class="cb"><h3>Claude</h3><p class="t">Schrijven, redeneren en code.</p></div></div><div class="card"><p class="k">OpenAI</p><img class="mark" src="props/logos/chatgpt.svg" alt=""><div class="cb"><h3>ChatGPT</h3><p class="t">Beeld maken, en praten met je stem.</p></div></div><div class="card"><p class="k">Google</p><img class="mark" src="props/logos/gemini.svg" alt=""><div class="cb"><h3>Gemini</h3><p class="t">Zit in Gmail, Docs en Google Zoeken.</p></div></div></div><div class="row"><div class="card"><p class="k">Microsoft</p><img class="mark" src="props/logos/copilot.svg" alt=""><div class="cb"><h3>Copilot</h3><p class="t">Zit in Microsoft 365: Word, Excel, Outlook, Teams.</p></div></div><div class="card"><p class="k">Mistral</p><img class="mark" src="props/logos/mistral.svg" alt=""><div class="cb"><h3>Vibe</h3><p class="t">Voorheen Le Chat. Europees, standaard gehost in de EER.</p></div></div><div class="card"><p class="k">xAI</p><img class="mark" src="props/logos/grok.svg" alt=""><div class="cb"><h3>Grok</h3><p class="t">Actualiteit, rechtstreeks uit X.</p></div></div></div></div>
+<p class="note">Wat ze zijn en waar ze sterk in zijn, niet hoe ze werken.</p>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="pauze" class="s statement red pause" data-transition="fade">
+<div class="panel"></div>
+<i class="stuiter"></i>
+<p class="tag">Halfweg</p>
+<div class="grow"><h1 class="huge">pauze<span class="dot">.</span></h1></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="b6" class="s ink opener" data-transition="fade">
+<div class="route" style="--n: 6"></div>
+<div class="otop"><p class="eyebrow">Blok 6</p><p class="num">06</p></div>
+<h1>wat is een agent<span class="dot">.</span></h1>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="denk-stagiair" class="s act" data-transition="fade">
+<div class="side dark"></div>
+<p class="sideword">denk mee</p>
+<p class="vraagteken" aria-hidden="true">?</p>
+<p class="eyebrow">06 · Denkoefening</p>
+<div class="grow"><h2>wat heeft een<br>stagiair nodig<br>om werk te doen?</h2><div class="subs"><p class="sub">Dag één. Je geeft de stagiair een opdracht.</p><p class="sub">Wat moet er zijn voor die opdracht lukt?</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="chat-of-agent" class="s statement" data-transition="fade">
+<p class="eyebrow">06 · Agent</p>
+<div class="grow"><h2 class="big b2">een chat geeft antwoord.<br>Een agent voert werk uit<span class="dot">.</span></h2></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="brein-tools-context" class="s content c3" data-transition="fade" data-build>
+<p class="eyebrow">06 · Wat een agent nodig heeft</p>
+<h2>brein, context en tools<span class="dot">.</span></h2>
+<div class="row"><div class="card pic"><p class="k">Het model</p><svg class="ill brein" viewBox="0 0 260 220" aria-hidden="true"><path class="vonk" d="M128 16 V2 M76 34 L64 22 M184 30 L196 18" fill="none" stroke="var(--signal)" stroke-width="7" stroke-linecap="round"/><rect x="128" y="150" width="30" height="62" rx="10" transform="rotate(-12 143 181)" fill="#000d6e"/><g fill="#000d6e"><circle cx="74" cy="112" r="46"/><circle cx="112" cy="80" r="50"/><circle cx="160" cy="78" r="50"/><circle cx="196" cy="110" r="44"/><circle cx="150" cy="124" r="50"/><circle cx="100" cy="136" r="40"/><circle cx="190" cy="152" r="30"/></g><path class="plooi" d="M52 112 Q76 92 100 112 M104 58 Q112 92 146 88 Q178 84 186 108 M82 146 Q112 128 138 150 M160 128 Q182 138 206 122" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/><circle class="bol" cx="128" cy="116" r="13" fill="var(--signal)"/></svg><div class="cb"><h3>brein</h3><p class="t">Te licht? Dan loopt hij vast.</p></div></div><div class="card pic"><p class="k">Wat hij weet en hoe hij werkt</p><svg class="ill dossier" viewBox="0 0 260 220" aria-hidden="true"><g fill="#ffffff" stroke="#000d6e" stroke-width="6" stroke-linejoin="round"><rect class="blad b1" x="62" y="22" width="136" height="176" rx="8" transform="rotate(-11 130 110)"/><rect class="blad b2" x="62" y="22" width="136" height="176" rx="8" transform="rotate(8 130 110)"/><rect class="blad b3" x="62" y="22" width="136" height="176" rx="8"/></g><rect class="kop" x="84" y="46" width="58" height="18" rx="4" fill="var(--signal)"/><path class="r r1" pathLength="1" d="M84 92 H176" fill="none" stroke="#000d6e" stroke-width="8" stroke-linecap="round"/><path class="r r2" pathLength="1" d="M84 122 H176" fill="none" stroke="#000d6e" stroke-width="8" stroke-linecap="round"/><path class="r r3" pathLength="1" d="M84 152 H146" fill="none" stroke="#000d6e" stroke-width="8" stroke-linecap="round"/></svg><div class="cb"><h3>context</h3><p class="t">Zonder context gokt hij.</p></div></div><div class="card fill pic"><p class="k">Wat hij kan doen</p><svg class="ill gerei" viewBox="0 0 260 220" aria-hidden="true"><g class="sleutel"><g transform="rotate(42 130 112)"><rect x="117" y="52" width="26" height="150" rx="13" fill="#ffffff"/><circle cx="130" cy="44" r="36" fill="#ffffff"/><rect x="117" y="0" width="26" height="46" rx="4" fill="#000d6e"/><circle cx="130" cy="184" r="6" fill="#000d6e"/></g></g><g class="draaier"><g transform="rotate(-42 130 112)"><rect x="123" y="28" width="14" height="100" fill="#ffffff"/><path d="M119 30 H141 L136 8 H124 Z" fill="#ffffff"/><rect x="110" y="122" width="40" height="88" rx="14" fill="var(--signal)"/></g></g></svg><div class="cb"><h3>tools</h3><p class="t">Zonder tools blijft het bij praten.</p></div></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="skills" class="s content c4" data-transition="fade" data-build>
+<p class="eyebrow">06 · Skills</p>
+<h2>een handleiding voor elke soort taak<span class="dot">.</span></h2>
+<div class="row"><div class="card pic"><p class="k">Zaakvoerder</p><svg class="ill boek" viewBox="0 0 260 220" aria-hidden="true"><rect x="28" y="22" width="150" height="188" rx="10" fill="#ffffff" stroke="#000d6e" stroke-width="8"/><path d="M52 22 V210" stroke="#000d6e" stroke-width="6"/><path class="spring" d="M144 18 V76 L156 64 L168 76 V18 Z" fill="var(--signal)"/><path class="schrijf" style="--d: .2s" pathLength="1" d="M80 176 V146" fill="none" stroke="#000d6e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path class="schrijf" style="--d: .35s" pathLength="1" d="M106 176 V122" fill="none" stroke="#000d6e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path class="schrijf" style="--d: .5s" pathLength="1" d="M132 176 V98" fill="none" stroke="#000d6e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="cb"><h3>rapport</h3><p class="t">Welke cijfers, in welke volgorde.</p></div></div><div class="card fill pic"><p class="k">Boekhouding</p><svg class="ill boek" viewBox="0 0 260 220" aria-hidden="true"><rect x="28" y="22" width="150" height="188" rx="10" fill="#000d6e" stroke="#ffffff" stroke-width="8"/><path d="M52 22 V210" stroke="#ffffff" stroke-width="6"/><path class="spring" d="M144 18 V76 L156 64 L168 76 V18 Z" fill="var(--signal)"/><path class="schrijf" style="--d: .2s" pathLength="1" d="M78 104 H128" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path class="schrijf" style="--d: .35s" pathLength="1" d="M78 132 H116" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path class="schrijf" style="--d: .55s" pathLength="1" d="M80 166 L96 180 L126 150" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="cb"><h3>factuur</h3><p class="t">Wat je nakijkt voor je boekt.</p></div></div><div class="card pic"><p class="k">Sales</p><svg class="ill boek" viewBox="0 0 260 220" aria-hidden="true"><rect x="28" y="22" width="150" height="188" rx="10" fill="#ffffff" stroke="#000d6e" stroke-width="8"/><path d="M52 22 V210" stroke="#000d6e" stroke-width="6"/><path class="spring" d="M144 18 V76 L156 64 L168 76 V18 Z" fill="var(--signal)"/><path class="schrijf" style="--d: .2s" pathLength="1" d="M140 104 A34 34 0 1 0 140 160" fill="none" stroke="#000d6e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path class="schrijf" style="--d: .45s" pathLength="1" d="M74 124 H116 M74 142 H116" fill="none" stroke="#000d6e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="cb"><h3>offerte</h3><p class="t">Opbouw, toon en vaste voorwaarden.</p></div></div><div class="card pic"><p class="k">Projectleider</p><svg class="ill boek" viewBox="0 0 260 220" aria-hidden="true"><rect x="28" y="22" width="150" height="188" rx="10" fill="#ffffff" stroke="#000d6e" stroke-width="8"/><path d="M52 22 V210" stroke="#000d6e" stroke-width="6"/><path class="spring" d="M144 18 V76 L156 64 L168 76 V18 Z" fill="var(--signal)"/><path class="schrijf" style="--d: .2s" pathLength="1" d="M76 108 H112" fill="none" stroke="#000d6e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path class="schrijf" style="--d: .35s" pathLength="1" d="M98 140 H142" fill="none" stroke="#000d6e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path class="schrijf" style="--d: .5s" pathLength="1" d="M84 172 H126" fill="none" stroke="#000d6e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="cb"><h3>planning</h3><p class="t">Hoe een planning er bij jullie uitziet.</p></div></div></div>
+<p class="note">Dat heet een skill. Met het juiste brein en de juiste tools werkt de agent dan zoals jullie werken.</p>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="mcp" class="s content" data-transition="fade" data-build>
+<p class="eyebrow">06 · Tools</p>
+<h2>de stekker naar jouw apps<span class="dot">.</span></h2>
+<div class="flow"><div class="card fcard"><svg class="ill robot" viewBox="0 0 200 220" aria-hidden="true"><line x1="100" y1="22" x2="100" y2="52" stroke="#000d6e" stroke-width="8"/><circle class="bol" cx="100" cy="20" r="14" fill="var(--signal)"/><rect x="26" y="84" width="16" height="40" rx="5" fill="#000d6e"/><rect x="158" y="84" width="16" height="40" rx="5" fill="#000d6e"/><rect x="38" y="52" width="124" height="104" rx="22" fill="#000d6e"/><circle class="oog" cx="78" cy="98" r="13" fill="#ffffff"/><circle class="oog" cx="122" cy="98" r="13" fill="#ffffff"/><path d="M80 126 Q100 140 120 126" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/><rect x="62" y="164" width="76" height="52" rx="12" fill="#000d6e"/><circle class="bol" cx="100" cy="190" r="10" fill="var(--signal)"/></svg><h3>Claude</h3><p class="t">Kent jouw situatie niet vanzelf.</p></div><x-shape kind="arrow-right" class="arr"></x-shape><div class="card fcard"><svg class="ill stekker" viewBox="0 0 260 220" aria-hidden="true"><g class="plug"><path d="M-70 180 H0 C 40 180, 30 110, 70 110" fill="none" stroke="#000d6e" stroke-width="10" stroke-linecap="round"/><rect x="66" y="62" width="96" height="96" rx="16" fill="var(--signal)"/><rect x="158" y="80" width="44" height="16" rx="4" fill="#000d6e"/><rect x="158" y="124" width="44" height="16" rx="4" fill="#000d6e"/></g><rect x="186" y="36" width="70" height="148" rx="14" fill="#000d6e"/><circle class="led" cx="221" cy="110" r="11" fill="var(--signal)"/><path class="vonk" d="M172 50 V32 M158 54 L148 40 M172 170 V188 M158 166 L148 180" fill="none" stroke="var(--signal)" stroke-width="6" stroke-linecap="round"/></svg><h3>connector</h3><p class="t">De standaard erachter: MCP.</p></div><x-shape kind="arrow-right" class="arr"></x-shape><div class="card fcard"><div class="ill apps"><span class="app"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#000d6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="12" width="36" height="25" rx="3"/><path d="M7 14 L24 27 L41 14"/></svg></span><span class="app"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#000d6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="10" width="34" height="31" rx="3"/><path d="M7 19 H41 M16 6 V13 M32 6 V13"/><rect x="26" y="26" width="8" height="8" fill="var(--signal)" stroke="none"/></svg></span><span class="app"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#000d6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13 H18 L22 18 H42 V38 H6 Z"/></svg></span><span class="app"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#000d6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9 H41 V31 H22 L13 39 V31 H7 Z"/></svg></span><span class="app"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#000d6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6 H28 L36 14 V42 H12 Z M28 6 V14 H36 M18 25 H30 M18 32 H30"/></svg></span><span class="app"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#000d6e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="12" rx="14" ry="5"/><path d="M10 12 V36 C10 42 38 42 38 36 V12 M10 24 C10 30 38 30 38 24"/></svg></span></div><h3>jouw apps</h3><p class="t">Mail, agenda, bestanden en meer.</p></div></div>
+<p class="note">Een connector werkt met jouw rechten. Wat jij niet mag zien, ziet Claude ook niet.</p>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-toegang" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">11</p>
+<p class="eyebrow">06 · Tip 11</p>
+<div class="grow"><h2 class="big">geef toegang tot<br>één map, niet alles<span class="dot">.</span></h2><p class="sub">Claude werkt met jouw rechten. Begin met wat de taak nodig heeft.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="cowork" class="s statement ink" data-transition="fade">
+<p class="eyebrow">06 · Claude als agent</p>
+<div class="grow"><h2 class="big">Claude is de agent<br>die je al hebt<span class="dot">.</span></h2><p class="sub">In Claude Desktop, met jouw mappen en connectors.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="drie-werkwijzen" class="s content c3" data-transition="fade" data-build>
+<p class="eyebrow">06 · Drie werkwijzen</p>
+<h2>praten, uitvoeren en bouwen<span class="dot">.</span></h2>
+<div class="row"><div class="card pic"><p class="k">In Claude</p><svg class="ill gesprek" viewBox="0 0 260 220" aria-hidden="true"><g class="spring"><path d="M50 14 H166 Q188 14 188 36 V98 Q188 120 166 120 H96 L56 154 V120 H50 Q28 120 28 98 V36 Q28 14 50 14 Z" fill="#000d6e"/><path d="M56 50 H158 M56 84 H124" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g><g class="spring" style="--d: .45s"><path d="M118 96 H222 Q244 96 244 118 V172 Q244 194 222 194 H216 V216 L180 194 H118 Q96 194 96 172 V118 Q96 96 118 96 Z" fill="var(--signal)" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/><path d="M122 130 H218 M122 162 H186" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div class="cb"><h3>praten</h3><p class="t">Je vraagt, Claude antwoordt. Jij neemt over wat je nodig hebt.</p></div></div><div class="card fill pic"><p class="k">In Claude</p><svg class="ill tabel" viewBox="0 0 260 220" aria-hidden="true"><path d="M38 12 H150 L204 66 V200 Q204 210 194 210 H38 Q28 210 28 200 V22 Q28 12 38 12 Z" fill="#ffffff"/><path d="M150 14 V66 H202" fill="none" stroke="#000d6e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect class="komt" style="--d: .3s" x="48" y="86" width="136" height="24" rx="5" fill="var(--signal)"/><g class="komt" style="--d: 0.50s"><rect x="48" y="122" width="40" height="18" rx="4" fill="#000d6e"/><rect x="96" y="122" width="40" height="18" rx="4" fill="#000d6e"/><rect x="144" y="122" width="40" height="18" rx="4" fill="#000d6e"/></g><g class="komt" style="--d: 0.70s"><rect x="48" y="150" width="40" height="18" rx="4" fill="#000d6e"/><rect x="96" y="150" width="40" height="18" rx="4" fill="#000d6e"/><rect x="144" y="150" width="40" height="18" rx="4" fill="#000d6e"/></g><g class="komt" style="--d: 0.90s"><rect x="48" y="178" width="40" height="18" rx="4" fill="#000d6e"/><rect x="96" y="178" width="40" height="18" rx="4" fill="#000d6e"/><rect x="144" y="178" width="40" height="18" rx="4" fill="#000d6e"/></g></svg><div class="cb"><h3>uitvoeren</h3><p class="t">Claude werkt in je map en levert een bestand op.</p></div></div><div class="card pic"><p class="k">In Claude</p><svg class="ill venster" viewBox="0 0 260 220" aria-hidden="true"><rect x="32" y="22" width="196" height="184" rx="12" fill="#ffffff" stroke="#000d6e" stroke-width="8"/><path d="M32 62 V34 Q32 22 44 22 H216 Q228 22 228 34 V62 Z" fill="#000d6e"/><circle cx="52" cy="42" r="6" fill="#ffffff"/><circle cx="72" cy="42" r="6" fill="#ffffff"/><circle cx="92" cy="42" r="6" fill="#ffffff"/><rect class="spring" style="--d: .25s" x="52" y="80" width="156" height="48" rx="6" fill="var(--signal)"/><rect class="spring" style="--d: .5s" x="52" y="142" width="70" height="46" rx="6" fill="#000d6e"/><rect class="spring" style="--d: .7s" x="138" y="142" width="70" height="46" rx="6" fill="#000d6e"/></svg><div class="cb"><h3>bouwen</h3><p class="t">Claude bouwt een artefact: een werkende pagina die je deelt met een link.</p></div></div></div>
+<p class="note">Chat en Cowork zijn één Claude: je kiest geen modus meer.</p>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-plan" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">12</p>
+<p class="eyebrow">06 · Tip 12</p>
+<div class="grow"><h2 class="big b2">vraag eerst het plan.<br>Laat dan pas uitvoeren<span class="dot">.</span></h2><p class="sub">Bijsturen voor de eerste klik kost niets.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-programma" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">project</span><span class="halte af">voorstel</span><span class="halte nu">programma</span><span class="halte">skill</span><span class="halte">website</span><span class="halte">rekentool</span><span class="halte">controle</span><span class="halte">design system</span></div></div>
+<p class="eyebrow">06 · Oefening</p>
+<h2 class="ptitel">kies je programma<span class="dot">.</span></h2>
+<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Terug naar je chat met de drie voorstellen. Kies er één.</p></div><div class="st"><p class="sn">2</p><p class="t">Vraag eerst het plan. Voer nog niets uit.</p></div><div class="st"><p class="sn">3</p><p class="t">Stuur het plan bij. Dan: voer het uit, in een tabel.</p></div><div class="st"><p class="sn">4</p><p class="t">Context › Add text content: titel programma reis, met de tabel.</p></div><div class="st"><p class="sn">5</p><p class="t">Nieuwe chat in het project: wat doen we op dag 2 om 14 uur?</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-skill" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">project</span><span class="halte af">voorstel</span><span class="halte af">programma</span><span class="halte nu">skill</span><span class="halte">website</span><span class="halte">rekentool</span><span class="halte">controle</span><span class="halte">design system</span></div></div>
+<p class="eyebrow">06 · Oefening</p>
+<h2 class="ptitel">maak van je aanpak een skill<span class="dot">.</span></h2>
+<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">In je chat met het programma: maak van hoe we deze uitstap aanpakten een skill.</p></div><div class="st"><p class="sn">2</p><p class="t">Lees hem na. Schrap wat alleen over deze reis gaat: budget, bestemming.</p></div><div class="st"><p class="sn">3</p><p class="t">Bewaar de skill.</p></div><div class="st"><p class="sn">4</p><p class="t">Nieuwe chat, buiten het project: we zoeken een uitstap voor het personeelsfeest.</p></div><div class="st"><p class="sn">5</p><p class="t">Kijk: vraagt Claude eerst naar het kader en zoekt het met bronnen?</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="b7" class="s ink opener" data-transition="fade">
+<div class="route" style="--n: 7"></div>
+<div class="otop"><p class="eyebrow">Blok 7 · Demo</p><p class="num">07</p></div>
+<h1>Claude bedient Chrome<span class="dot">.</span></h1>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="browser-kern" class="s statement" data-transition="fade">
+<p class="eyebrow">07 · Geen connector?</p>
+<div class="grow"><h2 class="big">dan bedient de agent<br>de website zoals jij<span class="dot">.</span></h2><p class="sub">Lezen, klikken, typen: als de site en je rechten dat toelaten.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="demo-chrome" class="s act" data-transition="fade">
+<div class="side"></div>
+<div class="kijker"><svg viewBox="0 0 200 220" aria-hidden="true"><line x1="100" y1="22" x2="100" y2="52" stroke="#000d6e" stroke-width="8"/><circle cx="100" cy="20" r="14" fill="#ffffff"/><rect x="26" y="84" width="16" height="40" rx="5" fill="#000d6e"/><rect x="158" y="84" width="16" height="40" rx="5" fill="#000d6e"/><rect x="38" y="52" width="124" height="104" rx="22" fill="#000d6e"/><circle class="oog" cx="78" cy="98" r="13" fill="#ffffff"/><circle class="oog" cx="122" cy="98" r="13" fill="#ffffff"/><path d="M80 126 Q100 140 120 126" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/><rect x="62" y="164" width="76" height="52" rx="12" fill="#000d6e"/></svg></div>
+<p class="sideword">demo</p>
+<p class="eyebrow">07 · Demo</p>
+<div class="grow"><h2>kijk mee: Claude<br>boekt een vlucht<br>tot aan betalen<span class="dot">.</span></h2><div class="subs"><p class="sub">Brussel–Barcelona, een weekend volgende maand.</p><p class="sub">Drie vluchten, één boeken. Betalen doe jij.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="goedkeuring" class="s statement red" data-transition="fade">
+<div class="panel"></div>
+<p class="tag">07 · Agents</p>
+<div class="grow"><h2 class="big">jij bepaalt wat<br>Claude zonder<br>vragen mag doen<span class="dot">.</span></h2></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="demo-n8n" class="s content fsmall" data-transition="fade" data-build>
+<p class="eyebrow">07 · Demo</p>
+<h2>agents koppelen:<br>een vaste rail met slimme stappen<span class="dot">.</span></h2>
+<div class="flow"><div class="card fcard"><svg class="ill post" viewBox="0 0 220 180" aria-hidden="true"><g class="env"><rect x="26" y="40" width="160" height="112" rx="8" fill="none" stroke="#000d6e" stroke-width="9"/><path d="M30 46 L106 104 L182 46" fill="none" stroke="#000d6e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><circle class="ping" cx="186" cy="40" r="22" fill="var(--signal)"/></svg><h3>mail komt<br>binnen</h3></div><x-shape kind="arrow-right" class="arr"></x-shape><div class="card fcard"><svg class="ill kiest robot" viewBox="0 0 240 180" aria-hidden="true"><path d="M112 90 C156 90,150 34,196 34 M112 90 H196 M112 90 C156 90,150 146,196 146" fill="none" stroke="#000d6e" stroke-width="7"/><g transform="translate(-6,22) scale(.62)"><line x1="100" y1="22" x2="100" y2="52" stroke="#000d6e" stroke-width="8"/><circle class="bol" cx="100" cy="20" r="14" fill="var(--signal)"/><rect x="26" y="84" width="16" height="40" rx="5" fill="#000d6e"/><rect x="158" y="84" width="16" height="40" rx="5" fill="#000d6e"/><rect x="38" y="52" width="124" height="104" rx="22" fill="#000d6e"/><circle class="oog" cx="78" cy="98" r="13" fill="#ffffff"/><circle class="oog" cx="122" cy="98" r="13" fill="#ffffff"/><path d="M80 126 Q100 140 120 126" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/><rect x="62" y="164" width="76" height="52" rx="12" fill="#000d6e"/><circle class="bol" cx="100" cy="190" r="10" fill="var(--signal)"/></g><circle class="k k3" cx="212" cy="146" r="17" fill="#ffffff" stroke="#000d6e" stroke-width="7"/><circle class="k k2" cx="212" cy="90" r="17" fill="#ffffff" stroke="#000d6e" stroke-width="7"/><circle class="k k1" cx="212" cy="34" r="17" fill="var(--signal)" stroke="#000d6e" stroke-width="7"/></svg><h3>agent<br>verdeelt</h3><p class="t">Kiest zelf wie dit oppakt.</p></div><x-shape kind="arrow-right" class="arr"></x-shape><div class="card fcard"><svg class="ill schrijft" viewBox="0 0 200 180" aria-hidden="true"><path d="M44 10 H114 L150 46 V170 H44 Z M114 10 V46 H150" fill="none" stroke="#000d6e" stroke-width="9" stroke-linejoin="round"/><path class="r r1" pathLength="1" d="M66 80 H128" stroke="#000d6e" stroke-width="8" stroke-linecap="round"/><path class="r r2" pathLength="1" d="M66 108 H128" stroke="#000d6e" stroke-width="8" stroke-linecap="round"/><path class="r r3" pathLength="1" d="M66 136 H104" stroke="#000d6e" stroke-width="8" stroke-linecap="round"/><g class="pen"><g transform="translate(118,124) rotate(-45)"><rect x="0" y="-10" width="74" height="20" rx="3" fill="var(--signal)"/><polygon points="0,-10 0,10 -18,0" fill="#000d6e"/></g></g></svg><h3>specialist<br>schrijft</h3><p class="t">Offerte, klacht of afspraak.</p></div><x-shape kind="arrow-right" class="arr"></x-shape><div class="card fcard"><svg class="ill keurt" viewBox="0 0 200 180" aria-hidden="true"><circle cx="86" cy="56" r="36" fill="#000d6e"/><path d="M20 176 V162 C20 124 48 104 86 104 C124 104 152 124 152 162 V176 Z" fill="#000d6e"/><g class="ok"><circle cx="152" cy="62" r="34" fill="var(--signal)" stroke="#ffffff" stroke-width="7"/><path d="M136 63 L148 75 L169 50" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg><h3>concept<br>klaarzetten</h3><p class="t">Er wordt niets verstuurd.</p></div></div>
+<p class="note">In het vak heet dit graph engineering. De flow verstuurt niets: jij verstuurt het concept zelf.</p>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="b8" class="s ink opener" data-transition="fade">
+<div class="route" style="--n: 8"></div>
+<div class="otop"><p class="eyebrow">Blok 8 · Oefening</p><p class="num">08</p></div>
+<h1>een tool of<br>website bouwen<span class="dot">.</span></h1>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="geen-code" class="s statement" data-transition="fade">
+<p class="eyebrow">08 · Bouwen</p>
+<div class="grow"><h2 class="big b2">je hoeft niet te kunnen<br>programmeren om software<br>te laten maken<span class="dot">.</span></h2></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="demo-bouwen" class="s act" data-transition="fade">
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">project</span><span class="halte af">voorstel</span><span class="halte af">programma</span><span class="halte af">skill</span><span class="halte nu">website</span><span class="halte">rekentool</span><span class="halte">controle</span><span class="halte">design system</span></div></div>
+<p class="eyebrow">08 · Oefening</p>
+<div class="grow"><h2>bouw de website<br>van je reis<span class="dot">.</span></h2><div class="subs"><p class="sub">Nieuwe chat in je project training.</p><p class="sub">Bouw me een mooie website rond ons programma.</p><p class="sub">Voor je collega’s: zonder prijzen.</p><p class="sub">Wat erbij komt, kies je zelf.</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-rekentool" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">project</span><span class="halte af">voorstel</span><span class="halte af">programma</span><span class="halte af">skill</span><span class="halte af">website</span><span class="halte nu">rekentool</span><span class="halte">controle</span><span class="halte">design system</span></div></div>
+<p class="eyebrow">08 · Oefening</p>
+<div class="grow"><h2>past het in<br>ons budget<span class="dot">?</span></h2><div class="subs"><p class="sub">Weer een nieuwe chat: één doel, één chat.</p><p class="sub">Een rekentool om mee te kiezen. Alleen voor jou.</p><p class="sub antw">Bouw als artefact een interactieve rekentool voor ons budget, uit het programma en het kader in de context. Geen spreadsheet of bestand. Ik wil onderdelen aan- en uitzetten, het aantal deelnemers met een schuif kiezen en per persoon zien of we binnen het budget blijven. Deel een prijs per groep door het aantal deelnemers. <b class="magie">Stel me eerst je vragen, één per keer, en geef dan je plan.</b></p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-controle" class="s act" data-transition="fade">
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">project</span><span class="halte af">voorstel</span><span class="halte af">programma</span><span class="halte af">skill</span><span class="halte af">website</span><span class="halte af">rekentool</span><span class="halte nu">controle</span><span class="halte">design system</span></div></div>
+<p class="eyebrow">08 · Oefening</p>
+<div class="grow"><h2>controleer wat<br>Claude bouwde<span class="dot">.</span></h2><div class="subs"><p class="sub">Staat één prijs goed uit je programma?</p><p class="sub">Klopt een som? Reken één dag na met de hand.</p><p class="sub">Wat doet je rekentool bij nul deelnemers?</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="oef-design-system" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">project</span><span class="halte af">voorstel</span><span class="halte af">programma</span><span class="halte af">skill</span><span class="halte af">website</span><span class="halte af">rekentool</span><span class="halte af">controle</span><span class="halte nu">design system</span></div></div>
+<p class="eyebrow">08 · Oefening</p>
+<h2 class="ptitel">maak een design system voor het team<span class="dot">.</span></h2>
+<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Nieuwe chat: maak een design system uit de website van Baloise.</p></div><div class="st"><p class="sn">2</p><p class="t">Lees het na: kloppen de kleuren, het lettertype en de toon?</p></div><div class="st"><p class="sn">3</p><p class="t">Deel het met je organisatie, niet met een publieke link.</p></div><div class="st"><p class="sn">4</p><p class="t">Nieuwe chat in je project: bouw de website van je reis opnieuw, in ons design system.</p></div><div class="st"><p class="sn">5</p><p class="t">Kijk: draagt je website nu de stijl van Baloise?</p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-screenshot" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">13</p>
+<p class="eyebrow">08 · Tip 13</p>
+<div class="grow"><h2 class="big b2">plak een screenshot<br>van wat er mis is<span class="dot">.</span></h2><p class="sub">Tonen gaat sneller dan beschrijven.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="ai-schrijft" class="s statement red" data-transition="fade">
+<div class="panel"></div>
+<p class="tag">08 · De vuistregel, in het echt</p>
+<div class="grow"><h2 class="big">AI schrijft de tool.<br>De tool rekent<span class="dot">.</span></h2><p class="sub">Maar ook de code en de invoer kunnen fouten bevatten: controleer.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="b9" class="s ink opener" data-transition="fade">
+<div class="route" style="--n: 9"></div>
+<div class="otop"><p class="eyebrow">Blok 9</p><p class="num">09</p></div>
+<h1>veilig en<br>verstandig werken<span class="dot">.</span></h1>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="verantwoordelijk" class="s statement ink" data-transition="fade">
+<p class="eyebrow">09 · De kern</p>
+<div class="grow"><h2 class="big b2">wie het verstuurt,<br>blijft verantwoordelijk<br>voor wat erin staat<span class="dot">.</span></h2></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tip-kritiek" class="s tip" data-transition="fade">
+<x-shape kind="ellipse" class="tdisc"></x-shape>
+<p class="tnum">14</p>
+<p class="eyebrow">09 · Tip 14</p>
+<div class="grow"><h2 class="big b2">vraag wat er mis is,<br>niet of het goed is<span class="dot">.</span></h2><p class="sub">AI geeft je graag gelijk. Vraag dus om kritiek.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="trainen-uit" class="s statement" data-transition="fade">
+<p class="eyebrow">09 · Je gegevens</p>
+<div class="grow"><h2 class="big b2">zet trainen op<br>jouw chats uit<span class="dot">.</span></h2><p class="sub">Instellingen, dan Privacy. Op Team en Enterprise staat het al uit.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="ai-act" class="s statement" data-transition="fade">
+<p class="eyebrow">09 · AI Act, artikel 4</p>
+<div class="grow"><h2 class="big">bedrijven ondersteunen<br>de AI-geletterdheid<br>van hun mensen<span class="dot">.</span></h2><p class="sub">Een training als deze past daarbij. Noteer datum, deelnemers en inhoud.</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="b10" class="s ink opener" data-transition="fade">
+<div class="route" style="--n: 10"></div>
+<div class="otop"><p class="eyebrow">Blok 10</p><p class="num">10</p></div>
+<h1>van prompt tot graph<span class="dot">.</span></h1>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="vijf-treden" class="s content" data-transition="fade" data-build>
+<p class="eyebrow">10 · Vijf treden</p>
+<h2>elke trede verhuist werk<br>van jou naar de tool<span class="dot">.</span></h2>
+<div class="trap"><div class="tr"><p class="bol">1</p><div class="blok"><h3>prompt</h3><p class="t">De juiste woorden in één vraag</p></div></div><div class="tr"><p class="bol">2</p><div class="blok"><h3>context</h3><p class="t">De juiste informatie erbij</p></div></div><div class="tr"><p class="bol">3</p><div class="blok"><h3>harness</h3><p class="t">De omgeving rond het model: tools, rechten, controles</p></div></div><div class="tr"><p class="bol">4</p><div class="blok"><h3>loop</h3><p class="t">De agent werkt zelf door, kijkt na en stopt</p></div></div><div class="tr"><p class="bol">5</p><div class="blok"><h3>graph</h3><p class="t">Meerdere agents geven werk aan elkaar door</p></div></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="tien-tips" class="s content" data-transition="fade">
+<p class="eyebrow">10 · Voor morgen</p>
+<h2>veertien tips om morgen te gebruiken<span class="dot">.</span></h2>
+<div class="tcols"><div class="steps"><div class="st"><p class="sn">1</p><p class="t">Vraag om bronnen en klik ze open</p></div><div class="st"><p class="sn">2</p><p class="t">Zeg erbij voor wie het is en waarvoor</p></div><div class="st"><p class="sn">3</p><p class="t">Bundel je vragen in één bericht</p></div><div class="st"><p class="sn">4</p><p class="t">Eerst een overzicht, dan de uitwerking</p></div><div class="st"><p class="sn">5</p><p class="t">Vraag de formule, niet de uitkomst</p></div><div class="st"><p class="sn">6</p><p class="t">Vraag om een tabel die je kunt nalopen</p></div><div class="st"><p class="sn">7</p><p class="t">Eén doel, één chat</p></div></div><div class="steps"><div class="st"><p class="sn">8</p><p class="t">Verkeerde start? Bewerk je vraag</p></div><div class="st"><p class="sn">9</p><p class="t">Derde keer geplakt? Zet het in een project</p></div><div class="st"><p class="sn">10</p><p class="t">Laat AI eerst vragen stellen</p></div><div class="st"><p class="sn">11</p><p class="t">Geef toegang tot één map, niet alles</p></div><div class="st"><p class="sn">12</p><p class="t">Vraag eerst het plan</p></div><div class="st"><p class="sn">13</p><p class="t">Plak een screenshot van wat er mis is</p></div><div class="st"><p class="sn">14</p><p class="t">Vraag wat er mis is, niet of het goed is</p></div></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="slot" class="s ink close" data-transition="fade">
+<x-shape kind="ellipse" class="disc"></x-shape>
+<p class="eyebrow">Afronding</p>
+<h1 class="mega">volgende<br>stap<span class="dot">.</span></h1>
+<div class="stack"><p class="lead">De inventaris van use-cases.</p><p class="lead">Daniel Zerkowitz · hello@eigenheimer.studio</p></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+</div>
+<script src="notities.js"></script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const mode = q.has('print') ? 'print' : q.has('presenter') ? 'presenter' : q.has('embed') ? 'embed' : 'deck';
+  document.body.className = mode;
+  // de slides staan hieronder in dit bestand: hun volgorde is de volgorde van de deck
+  const stage = document.getElementById('stage');
+  const slides = [...stage.children];
+  const order = slides.map(el => el.id);
+
+  if (mode === 'presenter') return presenter(order);
+
+  // de presentatorweergave is een eigen venster: de twee praten via postMessage
+  let pw = null;
+  const tell = msg => { if (pw && !pw.closed) pw.postMessage(msg, '*'); };
+  let cur = 0, step = 0;
+
+  // opbouw: per slide de stappen, elk een groep elementen (een pijl hoort bij de kaart erna)
+  const UNITS = '.tlijn > .tstop, .row > .card, .ladder > .rung, .steps > .st, .trap > .tr, .flow > .card, .cbar > .seg, .chips > .chip, .frames > .frame + .frame, .subs > .antw';
+  const builds = slides.map(el => !el.hasAttribute('data-build') ? [] :
+    [...el.querySelectorAll(UNITS)].map(u => {
+      const prev = u.previousElementSibling;
+      const group = prev && prev.classList.contains('arr') ? [prev, u] : [u];
+      group.forEach(g => g.classList.add('bstep'));
+      return group;
+    }));
+  const paint = () => builds[cur].forEach((group, k) => group.forEach(g => g.classList.toggle('pending', k >= step)));
+
+  const fit = () => {
+    if (mode === 'print') return;
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `scale(${s})`;
+  };
+  const show = (i, from, atEnd) => {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => el.classList.toggle('on', k === cur));
+    step = atEnd || mode !== 'deck' ? builds[cur].length : 0;
+    paint();
+    const id = order[cur];
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+    if (mode === 'deck') tell({ deck: 1, id });
+  };
+  const fromHash = () => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    const i = order.indexOf(h);
+    return i >= 0 ? i : (/^\d+$/.test(h) ? +h - 1 : 0);
+  };
+
+  const next = () => step < builds[cur].length ? (step++, paint()) : show(cur + 1);
+  const prev = () => step > 0 ? (step--, paint()) : show(cur - 1, null, true);
+
+  fit(); addEventListener('resize', fit);
+  if (mode === 'print') { slides.forEach(el => el.classList.add('on')); return; }
+  show(fromHash());
+  addEventListener('hashchange', () => show(fromHash()));
+  if (mode === 'embed') return;
+
+  addEventListener('message', e => {
+    if (!e.data || !e.data.deck) return;
+    if (e.data.step) e.data.step > 0 ? next() : prev();
+    if (e.data.go) show(order.indexOf(e.data.go));
+    if (e.data.hello) { pw = e.source; tell({ deck: 1, id: order[cur] }); }
+  });
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') next();
+    else if (e.key === 'ArrowLeft') prev();
+    else if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    else if (e.key === 'n') pw = window.open('index.html?presenter', 'presenter', 'width=1280,height=760');
+    else return;
+    e.preventDefault();
+  });
+  addEventListener('click', e => { if (!e.target.closest('a')) e.clientX < innerWidth / 3 ? prev() : next(); });
+  const help = document.createElement('div');
+  help.className = 'help';
+  help.textContent = '← → bladeren · f volledig scherm · n presentatorweergave';
+  document.body.appendChild(help);
+  setTimeout(() => help.remove(), 4000);
+})();
+
+async function presenter(order) {
+  // inhoudstafel: per blok de slides, met de kop van elke slide (voor de stage weg is)
+  const titel = el => {
+    const h = el.querySelector('h1, h2') || el.querySelector('.eyebrow');
+    if (!h) return el.id;
+    const c = h.cloneNode(true);
+    c.querySelectorAll('br').forEach(b => b.replaceWith(' '));
+    return c.textContent.replace(/\s+/g, ' ').trim().replace(/\.$/, '') || el.id;
+  };
+  const groepen = [{ kop: 'Begin', items: [] }];
+  [...document.getElementById('stage').children].forEach((el, i) => {
+    if (el.classList.contains('opener')) {
+      const k = el.querySelector('.eyebrow');
+      groepen.push({ kop: `${k ? k.textContent : ''} · ${titel(el)}`, items: [] });
+    }
+    groepen[groepen.length - 1].items.push({ i, id: el.id, t: titel(el) });
+  });
+  document.getElementById('stage').remove();
+  const deck = window.opener;
+  const tell = msg => { if (deck && !deck.closed) deck.postMessage(msg, '*'); };
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="pv">
+      <div class="ptop"><span id="pos"></span><span class="clock" id="clock">0:00</span><span><span class="label">← → bladeren · t inhoud</span> <button id="tocknop">inhoud</button></span></div>
+      <div class="left"><div class="label">Niet vergeten</div><ul class="notes" id="notes"></ul></div>
+      <div class="right"><div class="label">Nu</div><iframe id="now"></iframe><div class="label">Hierna</div><iframe id="nxt" class="next"></iframe></div>
+    </div>
+    <nav class="toc" id="toc" hidden></nav>`);
+  const $ = id => document.getElementById(id);
+  $('toc').innerHTML = groepen.map(g => `<div class="blok"><h4>${g.kop}</h4>${g.items.map(x =>
+    `<a data-id="${x.id}"><i>${x.i + 1}</i><span></span></a>`).join('')}</div>`).join('');
+  groepen.flatMap(g => g.items).forEach(x => { $('toc').querySelector(`[data-id="${x.id}"] span`).textContent = x.t; });
+  let nu = order[0];
+  const toc = open => {
+    $('toc').hidden = !open;
+    if (!open) return;
+    $('toc').querySelectorAll('a').forEach(a => a.classList.toggle('cur', a.dataset.id === nu));
+    const c = $('toc').querySelector('a.cur');
+    if (c) c.scrollIntoView({ block: 'center' });
+  };
+  $('tocknop').addEventListener('click', () => toc($('toc').hidden));
+  $('toc').addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    tell({ deck: 1, go: a.dataset.id });
+    update(a.dataset.id);
+    toc(false);
+  });
+  const start = Date.now();
+  setInterval(() => {
+    const s = Math.floor((Date.now() - start) / 1000);
+    $('clock').textContent = `${Math.floor(s / 3600) ? Math.floor(s / 3600) + ':' : ''}${String(Math.floor(s / 60) % 60).padStart(Math.floor(s / 3600) ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }, 1000);
+  const update = id => {
+    const i = order.indexOf(id);
+    if (i < 0) return;
+    nu = id;
+    $('pos').textContent = `${i + 1} / ${order.length}`;
+    const n = (window.NOTITIES || {})[id] || [];
+    $('notes').innerHTML = '';
+    (n.length ? n : ['—']).forEach(t => { const li = document.createElement('li'); li.textContent = t; if (!n.length) li.className = 'leeg'; $('notes').appendChild(li); });
+    $('now').src = `index.html?embed#${id}`;
+    $('nxt').src = i + 1 < order.length ? `index.html?embed#${order[i + 1]}` : 'about:blank';
+  };
+  update(order[0]);
+  addEventListener('message', e => e.data && e.data.deck && e.data.id && update(e.data.id));
+  tell({ deck: 1, hello: 1 });
+  addEventListener('keydown', e => {
+    if (e.key === 't') toc($('toc').hidden);
+    else if (e.key === 'Escape') toc(false);
+    else if (e.key === 'ArrowRight') tell({ deck: 1, step: 1 });
+    else if (e.key === 'ArrowLeft') tell({ deck: 1, step: -1 });
+  });
+}
+</script>
+</body>
+</html>

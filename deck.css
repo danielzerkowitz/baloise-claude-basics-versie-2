@@ -1,0 +1,364 @@
+/* eigenheimer.studio · AI basics voor Baloise · rules every slide shares
+   Kleuren en lettertypes komen uit het design system van Baloise (ds/baloise/tokens.json, de ds-global-color-* tokens):
+   wit is de grond, het primaire blauw draagt tekst en donkere vlakken, en één van de vier accenten (tint 3) kleurt per blok mee. */
+@font-face { font-family: 'Baloise Create Headline'; font-weight: 700; font-style: normal; font-display: swap; src: url('ds/baloise/fonts/BaloiseCreateHeadline-bold.woff2') format('woff2'); }
+@font-face { font-family: 'Baloise Create Headline'; font-weight: 300; font-style: normal; font-display: swap; src: url('ds/baloise/fonts/BaloiseCreateHeadline-light.woff2') format('woff2'); }
+@font-face { font-family: 'Baloise Create Text'; font-weight: 700; font-style: normal; font-display: swap; src: url('ds/baloise/fonts/BaloiseCreateText-bold.woff2') format('woff2'); }
+@font-face { font-family: 'Baloise Create Text'; font-weight: 400; font-style: normal; font-display: swap; src: url('ds/baloise/fonts/BaloiseCreateText-regular.woff2') format('woff2'); }
+:root, body {
+  --bone: #ffffff;            /* ds-global-color-white: de grond */
+  --ink: #000d6e;             /* ds-global-color-primary-5: tekst, lijnen en donkere vlakken */
+  --purple: #b8b2ff;          /* ds-global-color-purple-3 */
+  --red: #ffaca6;             /* ds-global-color-red-3 */
+  --green: #94e3d4;           /* ds-global-color-green-3 */
+  --yellow: #fae052;          /* ds-global-color-yellow-3 */
+  --signal: var(--green);     /* het accent van deze slide: een vlak, nooit tekst op wit */
+  --on-signal: var(--ink);    /* tekst op een accentvlak is blauw, nooit wit */
+  --fg-muted: #656ea8;        /* ds-global-color-primary-3 */
+  --fg-on-ink-muted: #b3b6d4; /* ds-global-color-primary-2 */
+  --lijn-muted: #656ea8;
+}
+body { font-family: 'Baloise Create Text', Arial, sans-serif; color: var(--ink); }
+/* één accent per slide, en de vier wisselen elkaar af: elk blok krijgt het volgende. Een latere regel wint van een vroegere */
+#b1, #b1 ~ section { --signal: var(--purple); }
+#b2, #b2 ~ section { --signal: var(--red); }
+#b3, #b3 ~ section { --signal: var(--yellow); }
+#b4, #b4 ~ section { --signal: var(--green); }
+#b5, #b5 ~ section { --signal: var(--purple); }
+#b6, #b6 ~ section { --signal: var(--red); }
+#b7, #b7 ~ section { --signal: var(--yellow); }
+#b8, #b8 ~ section { --signal: var(--green); }
+#b9, #b9 ~ section { --signal: var(--purple); }
+#b10, #b10 ~ section { --signal: var(--red); }
+section { counter-increment: page; }
+
+/* base slide */
+.s { background: var(--bone); color: var(--ink); padding: 128px 128px 160px; display: flex; flex-direction: column; gap: 40px; font-family: 'Baloise Create Text', Arial, sans-serif; font-size: 32px; line-height: 1.3; }
+.ink { background: var(--ink); color: var(--bone); }
+.s h1, .s h2, .s h3 { font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+.dot { color: inherit; }
+/* koppen staan in de html in kleine letters; Baloise schrijft een zin met een hoofdletter */
+.s :is(h1, h2, h3)::first-letter, .sideword::first-letter, .halte::first-letter, .rust::first-letter { text-transform: uppercase; }
+
+/* footer band: wordmark left, page number right, one pinned row */
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; height: 24px; display: flex; justify-content: space-between; align-items: center; }
+.foot::after { content: counter(page); font-size: 24px; line-height: 1; font-weight: 700; color: var(--fg-muted); }
+.wm { font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 24px; line-height: 1; color: var(--ink); }
+.ink .wm { color: var(--bone); }
+.ink .foot::after { color: var(--fg-on-ink-muted); }
+.cover .foot::after { content: none; }
+
+/* labels */
+.eyebrow { font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--fg-muted); }
+.ink .eyebrow { color: var(--fg-on-ink-muted); }
+.tag { align-self: flex-start; background: var(--ink); color: var(--bone); padding: 14px 28px; border-radius: 64px; font-size: 24px; line-height: 1.2; font-weight: 700; }
+.k { font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--fg-muted); }
+
+/* statement slides */
+.grow { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+.big { font-size: 128px; line-height: 1; max-width: 1664px; }
+.b2 { font-size: 108px; line-height: 1.02; }
+.b3 { font-size: 88px; line-height: 1.05; }
+.sub { font-size: 40px; line-height: 1.3; max-width: 1300px; color: var(--fg-muted); }
+.ink .sub { color: var(--fg-on-ink-muted); }
+.panel { position: absolute; left: 0; top: 0; width: 1920px; height: 952px; background: var(--signal); }
+.red .big { color: var(--on-signal); }
+.red .sub { font-size: 48px; color: var(--on-signal); }
+.huge { font-size: 300px; line-height: 0.9; }
+.red .huge { color: var(--on-signal); }
+.pause .sub { padding-top: 56px; }
+/* pauze: de punt verlaat het woord en stuitert over het rode vlak (alleen in de deck, zie index.html) */
+.stuiter { display: none; position: absolute; left: 0; top: 0; }
+.stuiter::before { content: ''; position: absolute; left: 0; top: 0; width: 64px; height: 60px; background: var(--ink); }
+
+/* block opener */
+.opener { justify-content: space-between; gap: 0; }
+.otop { display: flex; flex-direction: column; gap: 40px; }
+.num { font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 360px; line-height: 0.8; letter-spacing: -0.03em; color: var(--signal); }
+.opener h1 { font-size: 120px; line-height: 1; max-width: 1664px; }
+/* route: boven op een blokopener een halte per blok. De rode punt staat op het blok van nu (--n), wat achter de rug is, is wit.
+   --lijn-muted is dekkend: lijn en ring mogen niet door elkaar schijnen */
+.route { --stap: 76px; --blokken: 10; position: absolute; right: 118px; top: 114px; width: calc(var(--blokken) * var(--stap)); height: 56px;
+  background: radial-gradient(circle closest-side, var(--ink) 0 7px, var(--lijn-muted) 8px 11px, transparent 12px) left center / var(--stap) 56px repeat-x,
+    linear-gradient(var(--lijn-muted), var(--lijn-muted)) calc(var(--stap) / 2) center / calc(100% - var(--stap)) 4px no-repeat; }
+.route::before { content: ''; position: absolute; left: 0; top: 0; height: 56px; width: calc((var(--n) - 1) * var(--stap) + 12px);
+  background: radial-gradient(circle closest-side, var(--bone) 0 11px, transparent 12px) left center / var(--stap) 56px repeat-x,
+    linear-gradient(var(--bone), var(--bone)) calc(var(--stap) / 2) center / 100% 4px no-repeat; }
+.route::after { content: ''; position: absolute; top: 0; left: calc((var(--n) - 1) * var(--stap) + 10px); width: 56px; height: 56px; border-radius: 50%; background: var(--signal); }
+
+/* cover and closing */
+.cover, .close { justify-content: space-between; }
+.disc { position: absolute; left: 1184px; top: 140px; width: 672px; height: 672px; background: var(--signal); }
+.mega { font-size: 128px; line-height: 0.98; max-width: 980px; }
+.lead { font-size: 40px; line-height: 1.3; color: var(--fg-on-ink-muted); }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+
+/* content slides */
+.content { gap: 36px; }
+.content h2 { font-size: 72px; line-height: 1.05; max-width: 1664px; }
+.cols { flex: 1; display: flex; gap: 48px; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 22px; border-top: 6px solid var(--ink); padding-top: 32px; }
+.col h3 { font-size: 72px; line-height: 1; }
+.li { font-size: 36px; line-height: 1.3; }
+/* agenda: de blokken als genummerde haltes, doorgeteld over de drie kolommen. De eerste is rood: daar begint het */
+.blokken { counter-reset: halte; }
+.blokken .li { position: relative; padding-left: 84px; counter-increment: halte; }
+.blokken .li::before { content: counter(halte); position: absolute; z-index: 1; left: 0; top: -5px; width: 56px; height: 56px; border-radius: 50%; background: var(--ink); color: var(--bone); font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 28px; line-height: 56px; text-align: center; }
+.blokken .li::after { content: ''; position: absolute; left: 25px; top: 23px; width: 6px; height: calc(100% + 22px); background: var(--ink); }
+.blokken .li:last-child::after { display: none; }
+.blokken .col:first-child h3 + .li::before { background: var(--signal); color: var(--ink); }
+.blokken .li:has(+ .rust)::after { height: calc(100% + 4px); }
+.rust { position: relative; padding-left: 84px; font-size: 24px; line-height: 46px; font-weight: 700; color: var(--fg-muted); }
+.rust::before, .rust::after { content: ''; position: absolute; top: 9px; width: 9px; height: 28px; background: var(--ink); }
+.rust::before { left: 15px; }
+.rust::after { left: 32px; }
+.row { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; column-gap: 32px; }
+.card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 16px; padding: 40px; border: 3px solid var(--ink); border-radius: 12px; }
+.card > .k { align-self: start; padding-bottom: 8px; }
+.card h3 { align-self: end; }
+.card .t { align-self: start; }
+/* kaart met een tekening in de lege ruimte boven de kop */
+.pic > .k, .pic > .ill { grid-area: 1 / 1; }
+.pic h3 { grid-area: 2 / 1; }
+.pic .t { grid-area: 3 / 1; }
+.pic > .ill { align-self: end; justify-self: start; height: 270px; margin: 0 0 20px -34px; }
+.pic > .dossier { margin-left: -56px; }
+.pic > .gerei { margin-left: -70px; }
+/* minder ruimte boven de kop (een voetnoot onder de kaarten, of twee grote kaarten): de tekening is kleiner, haar linkerrand blijft op de tekst */
+.content:has(> .note) .pic > .ill { height: 184px; margin: 0 0 12px -23px; }
+.c2 .pic > .ill { height: 200px; margin-left: -25px; }
+.fill { background: var(--ink); color: var(--bone); }
+.fill .k { color: var(--fg-on-ink-muted); }
+.cb { display: contents; }
+.card h3 { font-size: 56px; line-height: 1.02; }
+.t { font-size: 32px; line-height: 1.3; }
+.note { font-size: 30px; line-height: 1.3; color: var(--fg-muted); }
+.c2 .card h3 { font-size: 72px; }
+.c2 .t { font-size: 36px; }
+.c4 .card { padding: 32px; }
+.c4 .card h3 { font-size: 46px; }
+.c4 .t { font-size: 30px; }
+/* tijdlijn: een kronkelende lijn door twee vlakken, predictief (omlijnd) en generatief (ink).
+   Elke halte tekent zijn eigen stuk lijn; .tboven zet de tekst boven de halte, anders staat ze eronder */
+.tlijn { position: relative; height: 640px; }
+.tdefs { position: absolute; width: 0; height: 0; }
+.tzone { position: absolute; top: 0; height: 640px; box-sizing: border-box; padding: 32px 40px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+.tzone.tpred { left: 0; width: 1084px; border: 3px solid var(--ink); }
+.tzone.tgen { left: 1116px; width: 548px; background: var(--ink); color: var(--bone); }
+.tzone.tgen .k { color: var(--fg-on-ink-muted); }
+.tzt { font-size: 28px; line-height: 1.3; color: var(--fg-muted); }
+.tgen .tzt { color: var(--fg-on-ink-muted); }
+.tstop { position: absolute; inset: 0; }
+.tseg { position: absolute; left: 0; top: 0; width: 1664px; height: 640px; overflow: visible; }
+.tseg path { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+.tg .tseg path { stroke: var(--signal); }
+.tg .tseg path[stroke] { stroke: url(#tovergang); }
+.tpunt { position: absolute; left: calc(var(--x) - 16px); top: 404px; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); }
+.tboven .tpunt { top: 314px; }
+.tg .tpunt { background: var(--signal); }
+.tlaatst .tpunt { left: calc(var(--x) - 24px); top: 396px; width: 48px; height: 48px; }
+.tboven.tlaatst .tpunt { top: 306px; }
+.tboven.tlaatst .tlab { bottom: calc(640px - 288px); }
+.twinter { position: absolute; left: 22px; top: 404px; width: 200px; text-align: center; font-size: 18px; line-height: 1.2; font-weight: 700; color: var(--fg-muted); }
+.tlab { position: absolute; left: calc(var(--x) - 16px); top: 460px; width: 220px; display: flex; flex-direction: column; gap: 6px; }
+.tboven .tlab { top: auto; bottom: calc(640px - 296px); }
+.tlab .k { font-size: 22px; }
+.tlab h3 { font-size: 36px; line-height: 1.05; }
+.tlab .t { font-size: 26px; line-height: 1.25; }
+.tg .tlab { width: 260px; color: var(--bone); }
+.tg .tlab .k { color: var(--fg-on-ink-muted); }
+.tnlp { display: inline-block; margin-left: 6px; padding: 2px 10px; border: 2px solid currentColor; border-radius: 40px; font-size: 18px; vertical-align: 2px; }
+.c5 .row { column-gap: 24px; }
+.c5 .card { padding: 32px; }
+.c5 .card h3 { font-size: 44px; }
+.rows { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+.c6 .row { column-gap: 24px; grid-template-rows: auto auto 1fr; }
+.c6 .card { padding: 28px 32px; row-gap: 12px; }
+.c6 .card > .k { padding-bottom: 20px; }
+.c6 .card h3 { font-size: 52px; }
+.c6 .t { font-size: 30px; }
+.c6 .card { position: relative; }
+.mark { position: absolute; top: 24px; right: 28px; width: 76px; height: 76px; object-fit: contain; }
+
+/* token chips */
+.chips { display: flex; flex-wrap: wrap; gap: 16px; }
+.chip { background: var(--ink); color: var(--bone); font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 84px; line-height: 1; padding: 28px 34px; border-radius: 12px; }
+.hotchip { background: var(--signal); color: var(--on-signal); }
+
+/* voorspellen: de zin tot nu toe, daaronder drie kandidaten met hun kans. Elke ronde is een .frame, alleen de laatste zichtbare staat er */
+.frames { display: grid; }
+.frame { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 64px; }
+.frame:has(~ .frame:not(.pending)) { visibility: hidden; }
+.zin { display: flex; flex-wrap: wrap; gap: 12px; }
+.wchip { box-sizing: border-box; background: var(--ink); color: var(--bone); font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 52px; line-height: 1; padding: 20px 24px; border: 3px solid var(--ink); border-radius: 12px; }
+.nieuw { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+.slot { background: none; color: var(--ink); border-style: dashed; }
+.kans { display: flex; flex-direction: column; gap: 16px; }
+.kr { display: flex; align-items: center; gap: 32px; }
+.kw { width: 400px; font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 48px; line-height: 1; letter-spacing: -0.02em; }
+.kt { flex: 1; height: 56px; }
+.kf { height: 100%; background: var(--ink); border-radius: 12px; }
+.top .kf { background: var(--signal); }
+.kp { width: 120px; text-align: right; font-size: 40px; line-height: 1; font-weight: 700; }
+
+/* context window bar */
+.cbar { display: flex; height: 420px; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; }
+.seg { display: flex; align-items: flex-end; padding: 28px; border-left: 3px solid var(--ink); }
+.first { border-left: none; }
+.segl { font-size: 32px; line-height: 1.2; font-weight: 700; }
+.f14 { flex: 14; }
+.f30 { flex: 30; }
+.f26 { flex: 26; }
+.f18 { flex: 18; }
+.f12 { flex: 12; }
+.full { background: var(--signal); }
+.full .segl { font-family: 'Baloise Create Headline', Arial, sans-serif; font-size: 56px; line-height: 1; font-weight: 700; color: var(--on-signal); }
+
+/* model ladder */
+.ladder { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+.rung { flex: 1; display: flex; align-items: stretch; gap: 40px; }
+.bar { box-sizing: border-box; display: flex; align-items: center; background: var(--ink); color: var(--bone); padding: 24px 36px; border-radius: 12px; }
+.bar h3 { font-size: 56px; line-height: 1; }
+.w1 { width: 460px; }
+.w2 { width: 700px; }
+.w3 { width: 940px; }
+.w4 { width: 1180px; }
+.hotbar { background: var(--signal); color: var(--on-signal); }
+.rung .t { flex: 1; align-self: center; font-size: 40px; }
+
+/* five steps */
+.steps { flex: 1; display: flex; flex-direction: column; }
+.st { flex: 1; display: flex; align-items: center; gap: 40px; border-top: 3px solid var(--ink); }
+.sn { font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 48px; line-height: 1; color: var(--ink); width: 72px; }
+.st h3 { font-size: 52px; line-height: 1; width: 340px; }
+.st .t { flex: 1; font-size: 34px; }
+
+/* flows */
+.flow { flex: 1; display: grid; grid-auto-flow: column; grid-template-columns: 1fr 80px 1fr 80px 1fr; grid-template-rows: 1fr auto auto; column-gap: 20px; }
+.fsmall .flow { grid-template-columns: 1fr 80px 1fr 80px 1fr 80px 1fr; }
+.arr { grid-row: 1 / span 3; align-self: center; width: 80px; height: 40px; background: var(--signal); }
+.fcard { padding: 32px; }
+.fcard h3 { grid-row: 2; }
+.fcard .t { grid-row: 3; }
+.fcard h3 { font-size: 48px; line-height: 1.05; }
+.fsmall .fcard h3 { font-size: 40px; }
+/* tekeningen boven in een flowkaart: robot, stekker, apps */
+.fcard .ill { grid-row: 1; align-self: center; justify-self: center; height: 264px; }
+.fsmall .fcard .ill { height: 180px; }
+.apps { display: grid; grid-template-columns: repeat(3, 112px); grid-auto-rows: 112px; gap: 20px; align-content: center; }
+.app { display: flex; align-items: center; justify-content: center; border: 3px solid var(--ink); border-radius: 12px; }
+.app svg { width: 68px; height: 68px; }
+.bracket { background: var(--ink); color: var(--bone); font-size: 32px; line-height: 1.3; padding: 22px 32px; border-radius: 12px; }
+
+/* demo and exercise: heading top left, instructions bottom left, colour panel right */
+.side { position: absolute; left: 1344px; top: 0; width: 576px; height: 952px; background: var(--signal); }
+.dark { background: var(--ink); }
+.sideword { position: absolute; left: 1408px; top: 128px; width: 448px; font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 72px; line-height: 1; letter-spacing: -0.02em; color: var(--bone); }
+.side:not(.dark) ~ .sideword { color: var(--on-signal); }
+.act .grow { justify-content: center; gap: 48px; max-width: 1088px; }
+.act .eyebrow { max-width: 1088px; }
+.act h2 { font-size: 96px; line-height: 1.02; }
+.subs { display: flex; flex-direction: column; gap: 16px; }
+.act .sub { color: var(--ink); max-width: 1088px; }
+
+/* bord: de zijkant van een oefening, peiling of demo krijgt iets te doen. Het staat in het vlak van .side, onder het .sideword */
+.bord { position: absolute; left: 1408px; top: 280px; width: 448px; height: 608px; display: flex; flex-direction: column; justify-content: space-between; color: var(--bone); }
+/* een reeks: boven de keuzes, onder de ronde */
+.keuzes { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.keuze { border: 3px solid var(--bone); border-radius: 12px; padding: 18px 28px; font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 44px; line-height: 1; letter-spacing: -0.02em; }
+/* de modeltrap in het klein: zelfde volgorde als op de slide modeltrap. Rood wordt pas het antwoord, na een → */
+.mbar { box-sizing: border-box; background: var(--bone); color: var(--ink); border-radius: 12px; padding: 18px 24px; font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 38px; line-height: 1; letter-spacing: -0.02em; }
+.mbar:nth-child(1) { width: 52%; }
+.mbar:nth-child(2) { width: 68%; }
+.mbar:nth-child(3) { width: 84%; }
+.mbar:nth-child(4) { width: 100%; }
+.mbar.hotbar { background: var(--signal); color: var(--on-signal); }
+/* het antwoord: de juiste keuze wordt rood, de andere wijken. Op een slide met data-build pas na een → */
+.act:has(.antw:not(.pending)) .keuze.juist { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+.act:has(.antw:not(.pending)) .keuze:not(.juist) { opacity: .35; }
+.act:has(.antw:not(.pending)) .mbar.juist { background: var(--signal); color: var(--on-signal); }
+.act:has(.antw:not(.pending)) .mbar:not(.juist) { opacity: .35; }
+/* oefening met stappen: de deelnemers typen mee, per klik een stap */
+.act .ptitel { font-size: 72px; line-height: 1.02; margin: 40px 0 32px; max-width: 1088px; }
+.act .pstap { max-width: 1088px; margin-bottom: 16px; }
+.act .pstap .st { gap: 28px; }
+.act .pstap .sn { width: 48px; }
+.act .pstap .t { font-size: 34px; line-height: 1.25; }
+/* de zin die het verschil maakt, in een voorbeeld */
+.act .sub .magie { background: var(--signal); font-weight: 700; padding: 0 8px; border-radius: 4px; }
+.act .sub.antw { border-left: 8px solid var(--signal); padding-left: 32px; margin-top: 24px; }
+.ronde { font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 240px; line-height: 0.8; letter-spacing: -0.03em; color: var(--signal); }
+.ronde span { font-size: 72px; letter-spacing: -0.02em; color: var(--fg-on-ink-muted); margin-left: 12px; }
+/* de reis: de negen haltes van de draad onder elkaar. Wat achter de rug is, is wit; de rode punt staat op de oefening van nu */
+.reis { justify-content: flex-start; gap: 36px; }
+.bord .k { color: var(--fg-on-ink-muted); }
+.haltes { display: flex; flex-direction: column; }
+.halte { position: relative; display: block; height: 62px; padding-left: 76px; font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 40px; line-height: 44px; letter-spacing: -0.02em; color: var(--fg-on-ink-muted); }
+.halte::before { content: ''; position: absolute; z-index: 1; left: 6px; top: 6px; box-sizing: border-box; width: 32px; height: 32px; border: 4px solid var(--lijn-muted); border-radius: 50%; background: var(--ink); }
+.halte::after { content: ''; position: absolute; left: 20px; top: 22px; width: 4px; height: 62px; background: var(--lijn-muted); }
+.halte:last-child { height: 44px; }
+.halte:last-child::after { display: none; }
+.halte.af, .halte.nu { color: var(--bone); }
+.halte.af::before { border-color: var(--bone); background: var(--bone); }
+.halte.af::after { background: var(--bone); }
+.halte.nu::before { left: 0; top: 0; width: 44px; height: 44px; border: 0; background: var(--signal); }
+/* demo: de robot kijkt mee over de onderrand van het rode vlak */
+.kijker { position: absolute; left: 1344px; top: 0; width: 576px; height: 952px; overflow: hidden; }
+.kijker svg { position: absolute; left: 58px; bottom: -166px; width: 460px; height: 506px; }
+/* peiling en denkoefening: een vraagteken zo groot als de zijkant */
+.vraagteken { position: absolute; left: 1408px; top: 372px; width: 448px; font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 660px; line-height: 0.8; letter-spacing: -0.03em; color: var(--signal); }
+
+/* foto: a statement on the left, a photo in the panel on the right */
+img.side { object-fit: cover; }
+.foto .eyebrow, .foto .grow, .foto .note { max-width: 1088px; }
+
+/* prompt: the exact text everyone types, in a box like an input field */
+.prompt { display: flex; flex-direction: column; gap: 16px; padding: 32px 40px; border: 3px solid var(--ink); border-radius: 12px; }
+.pt { font-size: 44px; line-height: 1.2; font-weight: 700; }
+
+/* tip: a numbered red dot, the tip in one sentence, the reason under it */
+.tdisc { position: absolute; left: 1472px; top: 128px; width: 320px; height: 320px; background: var(--signal); }
+.tnum { position: absolute; left: 1472px; top: 128px; width: 320px; font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 200px; line-height: 320px; letter-spacing: -0.03em; text-align: center; color: var(--on-signal); }
+.tip .eyebrow { max-width: 1280px; }
+.tip .big { max-width: 1320px; }
+.tip .sub { max-width: 1280px; }
+.tip .prompt.us { max-width: 1280px; margin-top: 48px; }
+
+/* overview of the tips: two columns of numbered rows */
+.tcols { flex: 1; display: flex; gap: 64px; }
+.tcols .steps { display: grid; grid-template-rows: repeat(7, 1fr); }
+.tcols .steps.m4 { grid-template-rows: repeat(2, 1fr); }
+/* elk nummer is de rode bal van zijn eigen tip */
+.tcols .sn { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--signal); color: var(--ink); font-size: 30px; line-height: 64px; text-align: center; }
+
+/* trap: elke trede is hoger en verhuist meer werk naar de tool */
+.trap { flex: 1; min-height: 0; margin-bottom: 30px; display: flex; align-items: flex-end; gap: 0; }
+.tr { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.tr .bol { width: 64px; height: 64px; margin: 0 0 14px 8px; border-radius: 50%; background: var(--signal); color: var(--ink); display: flex; align-items: center; justify-content: center; font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 36px; line-height: 1; }
+.tr .blok { align-self: stretch; background: var(--ink); color: var(--bone); padding: 24px 24px 28px; display: flex; flex-direction: column; gap: 12px; }
+.tr .blok h3 { font-size: 44px; line-height: 1; }
+.tr .blok .t { font-size: 26px; line-height: 1.25; }
+.tr:nth-child(1) .blok { height: 210px; }
+.tr:nth-child(2) .blok { height: 285px; }
+.tr:nth-child(3) .blok { height: 360px; }
+.tr:nth-child(4) .blok { height: 435px; }
+.tr:nth-child(5) .blok { height: 510px; border-top: 10px solid var(--signal); }
+
+/* contextvenster: het robotkopje loopt vol naarmate het gesprek groeit */
+.ctx { display: flex; align-items: center; gap: 48px; }
+.ctx .cbar { flex: 1; }
+.ctx > .kop { order: -1; height: 440px; flex: none; overflow: visible; }
+.kop .niveau { transform-origin: 50% 100%; transform-box: fill-box; transform: scaleY(0); transition: transform .7s cubic-bezier(.3, .8, .3, 1); }
+.kop .kruisjes, .kop .plas, .kop .mors { opacity: 0; }
+.kop .mors path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s ease-in .3s; }
+.kop .plas { transform-box: fill-box; transform-origin: center; transform: scaleX(.1); transition: transform .8s ease-out 1.1s, opacity .2s 1.1s; }
+.ctx:has(.seg:nth-child(1):not(.pending)) .niveau { transform: scaleY(.14); }
+.ctx:has(.seg:nth-child(2):not(.pending)) .niveau { transform: scaleY(.44); }
+.ctx:has(.seg:nth-child(3):not(.pending)) .niveau { transform: scaleY(.7); }
+.ctx:has(.seg:nth-child(4):not(.pending)) .niveau { transform: scaleY(.88); }
+.ctx:has(.seg:nth-child(5):not(.pending)) .niveau { transform: scaleY(1); }
+.ctx:has(.seg:nth-child(5):not(.pending)) .mors { opacity: 1; }
+.ctx:has(.seg:nth-child(5):not(.pending)) .mors path { stroke-dashoffset: 0; }
+.ctx:has(.seg:nth-child(5):not(.pending)) .plas { opacity: 1; transform: none; }
+.ctx:has(.seg:nth-child(5):not(.pending)) .oogjes circle { opacity: 0; }
+.ctx:has(.seg:nth-child(5):not(.pending)) .kruisjes { opacity: 1; }

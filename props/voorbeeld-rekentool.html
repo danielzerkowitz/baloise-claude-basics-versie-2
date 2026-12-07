@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld rekentool · AI basics</title>
+<style>
+  /* Vangnet voor blok 8: zo kan de rekentool van de tweede chat eruitzien. Een wat-als-tool: zet onderdelen aan of uit, schuif met het aantal deelnemers en zie of je binnen het budget blijft. Blijft privé: hier staan de prijzen. Fictieve reis uit props/voorbeeld-programma.md. */
+  :root { --bone: #F1ECE2; --ink: #0F0F0F; --signal: #D63A2F; --muted: rgba(15,15,15,.62); --rule: rgba(15,15,15,.16); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Archivo, Arial, sans-serif; background: var(--bone); color: var(--ink); line-height: 1.4; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px; }
+  .dot { color: var(--signal); }
+  .sub { color: var(--muted); margin-bottom: 20px; }
+  header { background: var(--ink); color: var(--bone); }
+  header .eyebrow { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: rgba(241,236,226,.6); }
+  header h1 { font-size: clamp(36px, 7vw, 64px); letter-spacing: -.03em; line-height: 1; margin: 10px 0 8px; }
+  header .lead { color: rgba(241,236,226,.75); max-width: 560px; }
+  .warn { margin-top: 16px; padding: 10px 12px; border-left: 6px solid var(--signal); background: #fff; }
+  .velden { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 14px; }
+  input { width: 170px; padding: 8px 10px; font: inherit; font-size: 18px; border: 1.5px solid var(--ink); background: #fff; }
+  .rij input[type=checkbox] { width: 22px; height: 22px; padding: 0; accent-color: var(--ink); cursor: pointer; }
+  .rij.uit > span:not(.aan) { opacity: .4; }
+  .rij.uit .wat { text-decoration: line-through; }
+  .schuif { display: flex; align-items: center; gap: 14px; }
+  .schuif input[type=range] { width: 260px; padding: 0; border: 0; background: none; accent-color: var(--ink); }
+  .schuif output { font-size: 28px; font-weight: 700; min-width: 2ch; font-variant-numeric: tabular-nums; }
+  .meter { margin-top: 18px; background: #fff; padding: 16px; }
+  .meter .baan { position: relative; height: 28px; background: rgba(15,15,15,.08); margin: 10px 0 6px; }
+  .meter .vul { position: absolute; inset: 0 auto 0 0; background: var(--ink); transition: width .25s, background .25s; }
+  .meter .vul.hot { background: var(--signal); }
+  .meter .lijn { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--ink); }
+  .meter .oordeel { font-size: 22px; font-weight: 700; }
+  .meter .oordeel.hot { color: var(--signal); }
+  .meter .m { color: var(--muted); font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { .meter .vul { transition: none; } }
+  .rij input:not([type]) { width: 84px; padding: 4px 6px; font-size: 15px; text-align: right; }
+  .rij .prijs { display: flex; gap: 6px; white-space: nowrap; align-items: center; justify-content: flex-end; }
+  h3 { font-size: 18px; margin: 32px 0 10px; display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+  h3 span { font-weight: 400; color: var(--muted); }
+  .kern { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
+  .kern div { background: #fff; padding: 14px 16px; border-top: 6px solid var(--ink); }
+  .kern div.hot { border-top-color: var(--signal); }
+  .kern p:first-child { font-size: 13px; color: var(--muted); }
+  .kern p:last-child { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+  .rij { display: grid; grid-template-columns: 32px 60px 1fr 100px 230px 110px; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .rij.kop { border-top: 0; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .rij .r { text-align: right; }
+  .rij .m { color: var(--muted); }
+  .balk { display: grid; grid-template-columns: 110px 1fr 90px; gap: 12px; align-items: center; margin: 6px 0; font-variant-numeric: tabular-nums; }
+  .balk div { background: var(--ink); height: 22px; }
+  .balk div.hot { background: var(--signal); }
+  .balk span:last-child { text-align: right; }
+  .warn { margin-top: 16px; padding: 10px 12px; border-left: 6px solid var(--signal); background: #fff; }
+  @media (max-width: 640px) {
+    .wrap { padding: 20px; }
+    .kern { grid-template-columns: 1fr; }
+    .rij { grid-template-columns: 32px 52px 1fr 90px; }
+    .rij .soort, .rij .prijs { display: none; }
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="eyebrow">Teambuilding · alleen voor de organisator</p>
+  <h1>past het in ons budget<span class="dot">?</span></h1>
+  <p class="lead">Zet onderdelen aan of uit, schuif met het aantal deelnemers, of pas een prijs aan als een offerte verandert.</p>
+</div></header>
+<main class="wrap">
+  <div class="velden">
+    <label>Aantal deelnemers <span class="schuif"><input id="aantal" type="range" min="1" max="30" step="1" value="12"><output id="aantal-uit">12</output></span></label>
+    <label>Budget per persoon, in euro <input id="budget" type="number" min="0" step="1" value="300"></label>
+  </div>
+  <div id="uit"></div>
+  <div id="tabel"></div>
+  <div id="soorten"></div>
+</main>
+<script>
+const programma = [
+  { dag: 'dag 1', uur: '08:00', wat: 'Bus heen', soort: 'vervoer', prijs: 480, per: 'groep' },
+  { dag: 'dag 1', uur: '10:30', wat: 'Kajakken', soort: 'activiteit', prijs: 30, per: 'persoon' },
+  { dag: 'dag 1', uur: '13:00', wat: 'Lunch', soort: 'eten', prijs: 15, per: 'persoon' },
+  { dag: 'dag 1', uur: '15:00', wat: 'Wandeling met gids', soort: 'activiteit', prijs: 240, per: 'groep' },
+  { dag: 'dag 1', uur: '19:00', wat: 'Avondeten', soort: 'eten', prijs: 35, per: 'persoon' },
+  { dag: 'dag 1', uur: '22:00', wat: 'Overnachting met ontbijt', soort: 'verblijf', prijs: 65, per: 'persoon' },
+  { dag: 'dag 2', uur: '10:00', wat: 'Workshop koken met lunch', soort: 'activiteit', prijs: 35, per: 'persoon' },
+  { dag: 'dag 2', uur: '14:30', wat: 'Afsluiter met een drankje', soort: 'eten', prijs: 10, per: 'persoon' },
+  { dag: 'dag 2', uur: '16:00', wat: 'Bus terug', soort: 'vervoer', prijs: 480, per: 'groep' },
+];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// bedragen op de cent: 299,09 en niet 299,090909
+const euro = n => { const c = Math.round(n * 100) / 100; return '€ ' + c.toLocaleString('nl-BE', { minimumFractionDigits: Number.isInteger(c) ? 0 : 2, maximumFractionDigits: 2 }); };
+const som = lijst => lijst.reduce((a, b) => a + b, 0);
+const dagen = [...new Set(programma.map(r => r.dag))];
+
+// de tabel met een prijsveld per onderdeel staat er één keer; bereken() vult alleen de bedragen in
+document.getElementById('tabel').innerHTML = dagen.map(d => `
+  <h3>${esc(d)} <span id="dag-${dagen.indexOf(d)}"></span></h3>
+  <div class="rij kop"><span class="aan">Mee</span><span>Uur</span><span>Onderdeel</span><span class="soort">Soort</span><span class="prijs r">Prijs</span><span class="r">Per persoon</span></div>
+  ${programma.map((r, i) => r.dag !== d ? '' : `<div class="rij" id="rij-${i}"><span class="aan"><input type="checkbox" data-aan="${i}" checked aria-label="${esc(r.wat)} mee"></span><span>${esc(r.uur)}</span><span class="wat">${esc(r.wat)}</span><span class="soort m">${esc(r.soort)}</span><span class="prijs m">€ <input data-i="${i}" inputmode="decimal" value="${r.prijs}"> per ${r.per}</span><span class="r" id="pp-${i}"></span></div>`).join('')}`).join('');
+
+function bereken() {
+  const uit = document.getElementById('uit');
+  // een leeg of ongeldig prijsveld telt niet mee, en de rekentool zegt welk
+  const fouten = [];
+  const rijen = programma.map((r, i) => {
+    const aan = document.querySelector(`input[data-aan="${i}"]`).checked;
+    document.getElementById('rij-' + i).classList.toggle('uit', !aan);
+    if (!aan) return null;
+    const tekst = document.querySelector(`input[data-i="${i}"]`).value.trim().replace(',', '.');
+    const prijs = Number(tekst);
+    if (tekst === '' || !Number.isFinite(prijs) || prijs < 0) { fouten.push(`${r.dag}, ${r.wat}: "${tekst}" is geen prijs.`); return null; }
+    return { ...r, i, prijs };
+  }).filter(Boolean);
+  const overgeslagen = fouten.length ? `<div class="warn"><strong>Niet meegeteld:</strong><br>${fouten.map(esc).join('<br>')}</div>` : '';
+
+  const n = Number(document.getElementById('aantal').value);
+  document.getElementById('aantal-uit').textContent = n;
+  if (!Number.isInteger(n) || n < 1) {
+    uit.innerHTML = `<div class="warn">Vul een aantal deelnemers in van minstens één. Zonder deelnemers valt er niets te verdelen.</div>${overgeslagen}`;
+    document.querySelectorAll('[id^="pp-"], [id^="dag-"]').forEach(el => el.textContent = '');
+    return;
+  }
+
+  // een prijs per groep wordt gedeeld door het aantal deelnemers, een prijs per persoon niet
+  const pp = r => r.per === 'persoon' ? r.prijs : r.prijs / n;
+  const voorGroep = r => r.per === 'persoon' ? r.prijs * n : r.prijs;
+  const ppTotaal = som(rijen.map(pp));
+  const totaal = som(rijen.map(voorGroep));
+
+  // een onderdeel dat uit staat of geen geldige prijs heeft, telt niet mee
+  programma.forEach((r, i) => { const rij = rijen.find(x => x.i === i); document.getElementById('pp-' + i).textContent = rij ? euro(pp(rij)) : '—'; });
+  dagen.forEach((d, k) => { document.getElementById('dag-' + k).textContent = euro(som(rijen.filter(r => r.dag === d).map(pp))) + ' per persoon'; });
+
+  const budgetTekst = document.getElementById('budget').value;
+  const budget = Number(budgetTekst);
+  let meter = '';
+  if (budgetTekst !== '' && Number.isFinite(budget) && budget > 0) {
+    const verschil = Math.round((budget - ppTotaal) * 100) / 100;
+    const over = verschil < 0;
+    const schaal = Math.max(budget, ppTotaal) * 1.15;
+    meter = `<div class="meter">
+      <p class="oordeel ${over ? 'hot' : ''}">${verschil === 0 ? 'precies op het budget' : euro(Math.abs(verschil)) + (over ? ' per persoon boven het budget' : ' per persoon onder het budget')}</p>
+      <div class="baan"><div class="vul ${over ? 'hot' : ''}" style="width:${ppTotaal / schaal * 100}%"></div><div class="lijn" style="left:${budget / schaal * 100}%"></div></div>
+      <p class="m">${euro(ppTotaal)} per persoon tegenover een budget van ${euro(budget)}. De streep is het budget.${over ? ' Zet een onderdeel uit om te zien wat het scheelt.' : ''}</p>
+    </div>`;
+  }
+
+  const perSoort = {};
+  rijen.forEach(r => { perSoort[r.soort] = (perSoort[r.soort] || 0) + voorGroep(r); });
+  const hoogste = Math.max(0, ...Object.values(perSoort));
+  const balken = Object.entries(perSoort).sort((a, b) => b[1] - a[1])
+    .map(([soort, bedrag]) => `<div class="balk"><span>${esc(soort)}</span><div class="${bedrag === hoogste ? 'hot' : ''}" style="width:${hoogste ? bedrag / hoogste * 100 : 0}%"></div><span>${euro(bedrag)}</span></div>`).join('');
+
+  uit.innerHTML = `
+    <div class="kern">
+      <div><p>Prijs per persoon, bij ${n} deelnemers</p><p>${euro(ppTotaal)}</p></div>
+      <div><p>Totaal voor de groep</p><p>${euro(totaal)}</p></div>
+      <div><p>Onderdelen mee</p><p>${rijen.length} van ${programma.length}</p></div>
+    </div>
+    ${meter}
+    ${overgeslagen}`;
+  document.getElementById('soorten').innerHTML = `<h3>kosten per soort <span>samen ${euro(totaal)}</span></h3>${balken}`;
+}
+
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', bereken));
+bereken();
+</script>
+</body>
+</html>

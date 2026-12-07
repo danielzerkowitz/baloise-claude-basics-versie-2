@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body style="margin:0">
+<title>Oefeningen AI basics · Baloise</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Archivo+Black&display=swap">
+<style>
+/* Layout: één kolom op bone. Bovenaan de draad als verticale lijn met rode bollen,
+   daaronder de zijdraden als rijtjes haltes, dan alle momenten per blok.
+   Eén thema, bewust: het design system van eigenheimer.studio kent alleen bone. */
+:root {
+  --bone: #F1ECE2;
+  --ink: #0F0F0F;
+  --signal: #D63A2F;
+  --accent-press: #B83025;
+  --fg-muted: rgba(15, 15, 15, 0.62);
+  --rule: rgba(15, 15, 15, 0.14);
+  --rule-strong: rgba(15, 15, 15, 0.32);
+  --card: #F8F5EE;
+  --display: "Archivo Black", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --text: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bone); color: var(--ink); font-family: var(--text); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 64px 96px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 96px; }
+h1, h2, h3, p, ol, ul { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: -0.025em; text-wrap: balance; }
+h1 { font-size: clamp(48px, 9vw, 104px); line-height: 0.95; }
+h2 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; }
+.dot { color: var(--signal); }
+.eyebrow { font-size: 12px; line-height: 1.35; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-press); }
+.lead { font-size: 20px; line-height: 1.4; max-width: 62ch; }
+.muted { color: var(--fg-muted); }
+code { font-family: var(--mono); font-size: 0.86em; background: rgba(15, 15, 15, 0.07); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+header, section { display: flex; flex-direction: column; gap: 24px; }
+.sechead { display: flex; flex-direction: column; gap: 12px; }
+.sechead p { max-width: 65ch; }
+
+/* de drie werkwoorden onder de titel */
+.verbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--rule-strong); margin-top: 16px; }
+.verbs li { padding: 20px 20px 4px 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.verbs li + li { padding-left: 20px; border-left: 1px solid var(--rule); }
+.verbs b { font-family: var(--display); font-weight: 400; font-size: clamp(22px, 3.4vw, 32px); letter-spacing: -0.02em; line-height: 1.05; }
+.verbs span { font-size: 14px; color: var(--fg-muted); }
+
+/* de draad */
+.thread { display: flex; flex-direction: column; }
+.step { display: grid; grid-template-columns: 200px 1fr; }
+.step .side { padding: 2px 24px 0 0; text-align: right; display: flex; flex-direction: column; gap: 4px; }
+.step .verb { font-family: var(--display); font-size: 28px; line-height: 1; letter-spacing: -0.02em; }
+.step .body { position: relative; border-left: 2px solid var(--ink); padding: 0 0 12px 32px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.step .body::before { content: ""; position: absolute; left: -12px; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--signal); }
+.step.plain .body::before { background: var(--bone); border: 2px solid var(--ink); }
+.step h3 { font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
+.step .what { max-width: 60ch; }
+.io { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; padding-top: 4px; }
+.io > div { border-top: 1px solid var(--rule-strong); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.io p:last-child { font-size: 15px; line-height: 1.45; }
+.pass { display: grid; grid-template-columns: 200px 1fr; }
+.pass > div { grid-column: 2; border-left: 2px solid var(--ink); padding: 20px 0 28px 32px; }
+.pass span { display: inline-block; background: var(--ink); color: var(--bone); font-size: 14px; font-weight: 600; line-height: 1.3; padding: 8px 16px; border-radius: 999px; }
+.pass span::before { content: "↓  "; white-space: pre; }
+.pass code { background: rgba(241, 236, 226, 0.16); }
+.step.last .body { border-left-color: transparent; }
+.net { margin-left: 200px; padding: 20px 24px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+/* zijdraden */
+.sides { display: flex; flex-direction: column; }
+.side-t { border-top: 1px solid var(--rule-strong); padding: 24px 0 28px; display: grid; grid-template-columns: 240px 1fr; gap: 16px 32px; }
+.side-t h3 { font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+.side-t .why { font-size: 14px; color: var(--fg-muted); margin-top: 6px; }
+.stops { display: flex; flex-wrap: wrap; gap: 12px 0; min-width: 0; }
+.stops li { flex: 1 1 170px; min-width: 0; padding-right: 36px; position: relative; display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.45; }
+.stops li:not(:last-child)::after { content: "→"; position: absolute; right: 12px; top: -3px; font-size: 20px; color: var(--signal); font-weight: 700; }
+
+/* alles op een rij */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--fg-muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.tag { display: inline-block; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.2; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--ink); white-space: nowrap; }
+.tag.do { background: var(--ink); color: var(--bone); }
+.blok { display: grid; grid-template-columns: 200px 1fr; border-top: 2px solid var(--ink); padding-top: 16px; }
+.blok + .blok { margin-top: 40px; }
+.blok .bh { padding-right: 24px; display: flex; flex-direction: column; gap: 2px; }
+.blok .num { font-family: var(--display); font-size: 40px; line-height: 1; letter-spacing: -0.025em; }
+.blok .bt { font-weight: 600; line-height: 1.3; }
+.rows { display: flex; flex-direction: column; min-width: 0; }
+.row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px 28px; padding: 4px 0 20px; }
+.row + .row { border-top: 1px solid var(--rule); padding-top: 20px; }
+.row .t { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+.row .t b { font-size: 18px; line-height: 1.3; font-weight: 700; }
+.row .t code { align-self: flex-start; }
+.row .c { display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.45; min-width: 0; }
+.none { color: var(--fg-muted); }
+
+footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 14px; color: var(--fg-muted); }
+.wm { font-family: var(--display); color: var(--ink); font-size: 18px; }
+
+@media (max-width: 760px) {
+  .wrap { gap: 72px; padding-block: 40px 72px; }
+  .verbs { grid-template-columns: 1fr; }
+  .verbs li, .verbs li + li { padding: 14px 0; border-left: 0; border-bottom: 1px solid var(--rule); }
+  .step, .pass { grid-template-columns: 12px 1fr; }
+  .step .side { grid-column: 2; grid-row: 1; text-align: left; padding: 0 0 8px 28px; border-left: 2px solid var(--ink); flex-direction: row; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .step .body { grid-column: 2; grid-row: 2; padding-left: 28px; }
+  .step.last .side { border-left-color: transparent; }
+  .step .verb { font-size: 22px; }
+  .pass > div { padding-left: 28px; }
+  .io { grid-template-columns: 1fr; }
+  .net { margin-left: 0; }
+  .side-t { grid-template-columns: 1fr; }
+  .blok { grid-template-columns: 1fr; gap: 16px; }
+  .blok .bh { flex-direction: row; align-items: baseline; gap: 12px; }
+  .blok .num { font-size: 28px; }
+  .row { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">AI basics · Baloise · 17 december 2026</p>
+  <h1>oefeningen<span class="dot">.</span></h1>
+  <p class="lead">Alle momenten waarop de groep iets doet of meekijkt, en wat elk moment doorgeeft aan het volgende. De draad is één oefencase die meegroeit: een tweedaagse teambuilding wordt een voorstel, dan een programma in je project, dan twee artefacten: een website die je deelt met de collega’s en een rekentool voor de organisator.</p>
+  <ol class="verbs">
+    <li><b>praten<span class="dot">.</span></b><span>Blok 4 · je vraagt, Claude antwoordt</span></li>
+    <li><b>uitvoeren<span class="dot">.</span></b><span>Blok 7 · de trainer toont het: browser en n8n</span></li>
+    <li><b>bouwen<span class="dot">.</span></b><span>Blok 8 · Claude bouwt artefacten</span></li>
+  </ol>
+</header>
+
+<section>
+  <div class="sechead">
+    <p class="eyebrow">De draad</p>
+    <h2>van kale vraag naar een website en een rekentool<span class="dot">.</span></h2>
+    <p>Negen oefeningen die elk het resultaat van de vorige nodig hebben. In de zwarte pil staat wat de deelnemer meeneemt naar de volgende stap.</p>
+  </div>
+
+  <div class="thread">
+    <div class="step plain">
+      <div class="side"><p class="verb">nulpunt</p><p class="eyebrow">Blok 2</p></div>
+      <div class="body">
+        <h3>iedereen typt dezelfde vraag</h3>
+        <p class="what">“Welke vijf teambuildings zijn populair?” Iedereen legt zijn antwoord naast dat van zijn buur.</p>
+        <div class="io">
+          <div><p class="eyebrow">Neemt mee</p><p class="none">Niets. Claude weet niets over jullie team.</p></div>
+          <div><p class="eyebrow">Levert op</p><p>Een algemene lijst, voor een gemiddeld team en zonder bron. Het vergelijkingspunt voor alles wat volgt.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="pass"><div><span>de herinnering aan hoe kaal die vraag was</span></div></div>
+
+    <div class="step">
+      <div class="side"><p class="verb">praten</p><p class="eyebrow">Blok 4</p></div>
+      <div class="body">
+        <h3>maak je eigen project: training</h3>
+        <p class="what">Eerst spreekt de groep op de flip-over één kader af: aantal collega’s, budget per persoon, maximum afstand. Dan een nieuw project in Claude. In Instructions: wie je bent, wat je doet, hoe je je antwoorden wilt. In Context, als getypte tekst: het kader. Een nieuwe chat in het project controleert of Claude het budget kent.</p>
+        <div class="io">
+          <div><p class="eyebrow">Neemt mee</p><p>Tip 9 (zet het in een project). Niemand uploadt iets, en je typt aantallen, geen namen.</p></div>
+          <div><p class="eyebrow">Levert op</p><p>Een privéproject dat het kader kent en waarin alles vanaf nu getypt wordt.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="pass"><div><span>het project <code>training</code>, met het kader van de reis</span></div></div>
+
+    <div class="step">
+      <div class="side"><p class="verb">praten</p><p class="eyebrow">Blok 4</p></div>
+      <div class="body">
+        <h3>van vage vraag naar helder doel</h3>
+        <p class="what">Eerst kaal, buiten het project: maak een programma voor een tweedaagse teambuilding. Dan opnieuw in het project, met een doel, de wensen van het team als materiaal en waaraan je ziet dat het klaar is. Claude stelt eerst zelf vragen en zoekt dan echte locaties en prijzen op, met bronnen.</p>
+        <div class="io">
+          <div><p class="eyebrow">Neemt mee</p><p>Het project, tip 1 (bronnen), tip 6 (een tabel), tip 7 (één doel, één chat), tip 10 (laat AI eerst vragen stellen) en de drie dingen: doel, materiaal, klaar.</p></div>
+          <div><p class="eyebrow">Levert op</p><p>Twee antwoorden naast elkaar. Het tweede past bij jullie team: drie voorstellen in een tabel, met prijs, reistijd en bron.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="pass"><div><span>drie voorstellen in je chat</span></div></div>
+
+    <div class="step">
+      <div class="side"><p class="verb">kiezen</p><p class="eyebrow">Blok 6</p></div>
+      <div class="body">
+        <h3>kies je programma</h3>
+        <p class="what">Terug in de chat van blok 4. Je kiest één voorstel en vraagt eerst het plan. Je stuurt het plan bij, en pas dan werkt Claude het uit tot een programma in een tabel: dag, uur, wat, soort, prijs, per persoon of per groep, met de bron. Je checkt één prijs. Dan zet je de tabel als tekst in Context van je project, zodat elke nieuwe chat het programma kent. Geen bestand, geen map.</p>
+        <div class="io">
+          <div><p class="eyebrow">Neemt mee</p><p>Het voorstel uit blok 4, tip 1 (bronnen), tip 6 (een tabel), tip 9 (zet het in een project) en tip 12 (eerst het plan).</p></div>
+          <div><p class="eyebrow">Levert op</p><p>Het programma in Context. Een nieuwe chat weet wat je op dag 2 om 14 uur doet.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="pass"><div><span>het programma in je project, en de chat waarin het ontstond</span></div></div>
+
+    <div class="step">
+      <div class="side"><p class="verb">vastleggen</p><p class="eyebrow">Blok 6</p></div>
+      <div class="body">
+        <h3>maak van je aanpak een skill</h3>
+        <p class="what">In de chat met het programma: “Maak van hoe we deze uitstap aanpakten een skill.” Je leest hem na en schrapt wat alleen over deze reis gaat, zoals budget en bestemming. Je bewaart de skill. Dan een nieuwe chat buiten het project: “We zoeken een uitstap voor het personeelsfeest.” Vraagt Claude eerst naar het kader en zoekt het met bronnen? Het project weet wat er over deze reis vastligt, de skill hoe jullie elke uitstap aanpakken.</p>
+        <div class="io">
+          <div><p class="eyebrow">Neemt mee</p><p>De aanpak uit blok 4 en 6: het kader, tip 1 (bronnen), tip 6 (een tabel) en tip 10 (laat AI eerst vragen stellen). De slide <code>skills</code>.</p></div>
+          <div><p class="eyebrow">Levert op</p><p>Een skill die je ook buiten het project gebruikt, voor de volgende uitstap. Nog niet getest op het Team-account van Baloise.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="pass"><div><span>het programma in je project</span></div></div>
+
+    <div class="step">
+      <div class="side"><p class="verb">bouwen</p><p class="eyebrow">Blok 8</p></div>
+      <div class="body">
+        <h3>bouw de website van je reis</h3>
+        <p class="what">Een nieuwe chat in je project: “Bouw me een mooie website rond ons programma.” Een artefact voor de collega’s: per dag wat er gebeurt en wanneer, zonder prijzen. Daarna stuurt iedereen één keer bij en kiest zelf wat erop komt.</p>
+        <div class="io">
+          <div><p class="eyebrow">Neemt mee</p><p>Het programma in Context, de drie dingen uit blok 4, tip 7, tip 10 en tip 12.</p></div>
+          <div><p class="eyebrow">Levert op</p><p>Een website om te delen met een link.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="pass"><div><span>je website</span></div></div>
+
+    <div class="step">
+      <div class="side"><p class="verb">bouwen</p><p class="eyebrow">Blok 8</p></div>
+      <div class="body">
+        <h3>bouw een rekentool: past het in ons budget?</h3>
+        <p class="what">Weer een nieuwe chat: één doel, één chat. Een interactief artefact voor de organisator: zet onderdelen aan of uit, schuif met het aantal deelnemers en zie meteen de prijs per persoon tegenover het budget. Een prijs per groep wordt gedeeld door het aantal deelnemers. Dit houd je voor jezelf. Wie liever een rekentool voor zijn werk bouwt, doet dat hier.</p>
+        <div class="io">
+          <div><p class="eyebrow">Neemt mee</p><p>Het programma en het kader in Context, tip 5 (geef de formule) en tip 7.</p></div>
+          <div><p class="eyebrow">Levert op</p><p>Een rekentool die privé blijft.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="pass"><div><span>je rekentool</span></div></div>
+
+    <div class="step">
+      <div class="side"><p class="verb">nakijken</p><p class="eyebrow">Blok 8</p></div>
+      <div class="body">
+        <h3>controleer wat Claude bouwde</h3>
+        <p class="what">Drie controles op je rekentool: één prijs uit je programma, één som (reken één dag na met de hand, zet één onderdeel uit) en één grensgeval (nul deelnemers, alles uit, of één deelnemer minder). En in de website: staat er nergens een prijs, klopt één uur? Pas dan deel je de link.</p>
+        <div class="io">
+          <div><p class="eyebrow">Neemt mee</p><p>Je website, je rekentool en het programma om tegen te controleren.</p></div>
+          <div><p class="eyebrow">Levert op</p><p>Iedereen zegt wat hij controleerde en wat nog onzeker blijft.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="pass"><div><span>je website, nagekeken</span></div></div>
+
+    <div class="step last">
+      <div class="side"><p class="verb">delen</p><p class="eyebrow">Blok 8</p></div>
+      <div class="body">
+        <h3>maak een design system voor het team</h3>
+        <p class="what">Een nieuwe chat: “Maak een design system uit de website van Baloise.” Claude legt kleuren, lettertype en toon vast in één artefact. Je leest het na en stuurt bij. De groep kiest het beste en deelt alleen dat met de organisatie op het Team-abonnement, niet met een publieke link. Dan een nieuwe chat in het project: bouw de website van je reis opnieuw, in ons design system. Draagt ze nu de stijl van Baloise?</p>
+        <div class="io">
+          <div><p class="eyebrow">Neemt mee</p><p>De website van Baloise, je website uit blok 8 en het verschil tussen een link en delen met de organisatie.</p></div>
+          <div><p class="eyebrow">Levert op</p><p>Eén design system dat het hele team gebruikt voor alles wat het nog laat bouwen. Nog niet getest op het Team-account van Baloise.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="net">
+    <p class="eyebrow">Vangnet onder de draad</p>
+    <p>Wie geen bruikbaar voorstel heeft, zet het fictieve programma <code>props/voorbeeld-programma.md</code> in Context: een tweedaagse voor twaalf collega’s. Dat werkt in blok 6 en 8, en de verwachte uitkomsten staan onderaan dat bestand: 290 euro per persoon bij twaalf deelnemers, 310 bij tien, 286 bij tien zonder de wandeling met gids, een melding bij nul. Zo kunnen de artefacten eruitzien: <code>props/voorbeeld-website.html</code> en <code>props/voorbeeld-rekentool.html</code>.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sechead">
+    <p class="eyebrow">Zijdraden</p>
+    <h2>wat nog terugkomt<span class="dot">.</span></h2>
+    <p>Vier kleinere lijnen die naast de draad lopen. Elk begint bij een oefening en wordt later opgepikt.</p>
+  </div>
+  <div class="sides">
+    <div class="side-t">
+      <div><h3>brein, context, tools</h3><p class="why">De groep bedenkt het zelf en herkent het daarna in elke demo.</p></div>
+      <ol class="stops">
+        <li><p class="eyebrow">Blok 6 · denk mee</p><p>Wat heeft een stagiair nodig? De antwoorden blijven op de flip-over.</p></li>
+        <li><p class="eyebrow">Blok 7 · Chrome</p><p>Drie groepjes letten op het brein, de tools en het toezicht.</p></li>
+        <li><p class="eyebrow">Blok 7 · n8n</p><p>Model, geheugen en tools als aansluitingen op de agent.</p></li>
+      </ol>
+    </div>
+    <div class="side-t">
+      <div><h3>regels, AI en een mens</h3><p class="why">AI stelt op, software rekent, een mens kijkt na.</p></div>
+      <ol class="stops">
+        <li><p class="eyebrow">Blok 3</p><p>Zes taken sorteren: vaste regels, AI of allebei.</p></li>
+        <li><p class="eyebrow">Blok 7 · n8n</p><p>De automatisering uit blok 3: vaste stappen, waarvan één een agent is.</p></li>
+        <li><p class="eyebrow">Blok 8</p><p>AI schrijft de tool, de tool rekent, jij controleert.</p></li>
+      </ol>
+    </div>
+    <div class="side-t">
+      <div><h3>uit het geheugen of met een bron</h3><p class="why">Een prijs met een bron kun je nakijken.</p></div>
+      <ol class="stops">
+        <li><p class="eyebrow">Blok 2</p><p>Vijf populaire teambuildings, uit het geheugen en zonder bron.</p></li>
+        <li><p class="eyebrow">Blok 4</p><p>Echte locaties en prijzen van het web. Je klikt één bron open.</p></li>
+        <li><p class="eyebrow">Blok 6</p><p>Je checkt één prijs in het programma tegen die bron.</p></li>
+        <li><p class="eyebrow">Blok 8</p><p>Je checkt één prijs in de rekentool tegen je programma.</p></li>
+      </ol>
+    </div>
+    <div class="side-t">
+      <div><h3>wie verstuurt of betaalt</h3><p class="why">Goedkeuring is een werkafspraak, geen eigenschap van elke agent.</p></div>
+      <ol class="stops">
+        <li><p class="eyebrow">Blok 7 · Chrome</p><p>Claude stopt bij de betaling. Dat is de afspraak voor deze demo.</p></li>
+        <li><p class="eyebrow">Blok 7 · n8n</p><p>De flow zet een concept klaar en verstuurt niets.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sechead">
+    <p class="eyebrow">Alles op een rij</p>
+    <h2>elk moment, per blok<span class="dot">.</span></h2>
+    <p>In de volgorde van de deck, met de id van de slide. Blok 9 en 10 hebben geen oefening.</p>
+    <p class="legend"><span><i class="tag do">oefening</i> de groep doet het zelf</span><span><i class="tag">demo</i> de groep kijkt of roept mee</span></p>
+  </div>
+
+  <div>
+    <div class="blok">
+      <div class="bh"><p class="num">01</p><p class="bt">machine learning en gen AI</p></div>
+      <div class="rows">
+        <div class="row">
+          <div class="t"><i class="tag">peiling</i><b>hoe lang bestaat AI al?</b><code>hoe-lang</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p class="none">Niets.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>De tijdlijn, de volgende slide, geeft het antwoord.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag">peiling</i><b>wie gebruikte deze week AI voor het werk?</b><code>ai-in-je-dag</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p class="none">Niets.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Twee voorbeelden op de flip-over.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blok">
+      <div class="bh"><p class="num">02</p><p class="bt">wat is een LLM</p></div>
+      <div class="rows">
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>iedereen typt dezelfde vraag</b><code>demo-twee-keer</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>De uitleg over voorspellen, woord na woord.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Het nulpunt van de draad: blok 4 en blok 8 verwijzen ernaar terug.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blok">
+      <div class="bh"><p class="num">03</p><p class="bt">vaste regels of AI</p></div>
+      <div class="rows">
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>regels of AI? zes taken</b><code>oef-sorteren-1</code> <code>oef-sorteren-6</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>De vuistregel, en tip 5 (vraag de formule) bij taak 1.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>De n8n-demo in blok 7 en de controle in blok 8.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blok">
+      <div class="bh"><p class="num">04</p><p class="bt">van prompt naar context</p></div>
+      <div class="rows">
+        <div class="row">
+          <div class="t"><i class="tag do">vraag</i><b>wat ging er mis?</b><code>misser</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p class="none">Niets: de groep antwoordt uit eigen ervaring.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Alleen twee van de vier oorzaken los je op met context: de opstap naar het project.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>maak je eigen project: training</b><code>oef-project</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Tip 9 en het kader op de flip-over.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Alles wat de groep hierna typt.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>van vage vraag naar helder doel</b><code>oef-doel</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Het project, tip 1, tip 6, tip 7, tip 10, de drie dingen en het contrast met blok 2.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>De drie voorstellen gaan naar blok 6, waar je er één kiest. Taak C in blok 5 kan erop.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blok">
+      <div class="bh"><p class="num">05</p><p class="bt">welk model voor welke taak</p></div>
+      <div class="rows">
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>kies je model, vier taken</b><code>oef-model-a</code> <code>oef-model-d</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>De modeltrap en de inspanning. De vier taken komen uit de reis.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>De n8n-demo: de verdeler draait op een licht model, de specialisten op een zwaarder.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blok">
+      <div class="bh"><p class="num">06</p><p class="bt">wat is een agent</p></div>
+      <div class="rows">
+        <div class="row">
+          <div class="t"><i class="tag">denk mee</i><b>wat heeft een stagiair nodig?</b><code>denk-stagiair</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p class="none">Niets. Geef het antwoord niet zelf.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Brein, context en tools, twee slides verder, en elke demo daarna.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>kies je programma</b><code>oef-programma</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Het voorstel uit blok 4, tip 1, tip 6, tip 9 en tip 12.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Het programma in Context is het materiaal voor blok 8.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>maak van je aanpak een skill</b><code>oef-skill</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>De chat met het programma, de slide <code>skills</code>, tip 1, tip 6 en tip 10.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>De volgende uitstap, buiten het project. Het verschil tussen project en skill van de slide <code>drie-plaatsen</code>.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blok">
+      <div class="bh"><p class="num">07</p><p class="bt">Claude bedient Chrome</p></div>
+      <div class="rows">
+        <div class="row">
+          <div class="t"><i class="tag">demo</i><b>Claude boekt een vlucht tot aan betalen</b><code>demo-chrome</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Brein en tools uit blok 6, en tip 12. De groep kijkt in drie groepjes.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>De slide <code>goedkeuring</code>, direct erna.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag">demo</i><b>agents koppelen: een vaste rail met slimme stappen</b><code>demo-n8n</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Blok 3 (automatisering), blok 5 (licht en zwaar model), blok 6 (brein, context, tools).</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>De trede graph op de slide <code>vijf-treden</code> in blok 10.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blok">
+      <div class="bh"><p class="num">08</p><p class="bt">een tool of website bouwen</p></div>
+      <div class="rows">
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>bouw de website van je reis</b><code>demo-bouwen</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Het programma in Context uit blok 6, de drie dingen uit blok 4, tip 7, tip 10 en tip 12.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>De rekentool, in een nieuwe chat. De link deel je pas na de controle.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>bouw een rekentool: past het in ons budget?</b><code>oef-rekentool</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Hetzelfde programma en het kader in Context, tip 5 en tip 7.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>De controle, meteen erna.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>controleer wat Claude bouwde</b><code>oef-controle</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Je website, je rekentool en je programma. De vuistregel uit blok 3.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Het design system, meteen erna, en tip 13 (plak een screenshot van wat er mis is).</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>maak een design system voor het team</b><code>oef-design-system</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>De website van Baloise en je website van de reis, tip 7 (één doel, één chat).</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Alles wat het team daarna laat bouwen, in de stijl van Baloise.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="wm">eigenheimer<span class="dot">.</span>studio</p>
+  <p>Bron: <code>index.html</code>, stand van 28 november 2026.</p>
+</footer>
+
+</div>
+</body>
+</html>

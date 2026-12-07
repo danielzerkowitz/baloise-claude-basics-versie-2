@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld website · AI basics</title>
+<style>
+  /* Vangnet voor blok 8: zo kan de website van de eerste chat eruitzien. Het programma voor de collega's, zonder prijzen: dit is wat je deelt. Fictieve reis uit props/voorbeeld-programma.md. */
+  :root { --bone: #F1ECE2; --ink: #0F0F0F; --signal: #D63A2F; --muted: rgba(15,15,15,.62); --rule: rgba(15,15,15,.16); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Archivo, Arial, sans-serif; background: var(--bone); color: var(--ink); line-height: 1.4; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px; }
+  .dot { color: var(--signal); }
+  .sub { color: var(--muted); margin-bottom: 20px; }
+  header { background: var(--ink); color: var(--bone); }
+  header .eyebrow { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: rgba(241,236,226,.6); }
+  header h1 { font-size: clamp(36px, 7vw, 64px); letter-spacing: -.03em; line-height: 1; margin: 10px 0 8px; }
+  header .lead { color: rgba(241,236,226,.75); max-width: 560px; }
+  .warn { margin-top: 16px; padding: 10px 12px; border-left: 6px solid var(--signal); background: #fff; }
+  .dagen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
+  .dag { background: #fff; padding: 22px 24px 10px; border-top: 8px solid var(--ink); }
+  .dag:first-child { border-top-color: var(--signal); }
+  .dag h2 { font-size: 26px; letter-spacing: -.02em; margin-bottom: 10px; }
+  .moment { display: grid; grid-template-columns: 58px 1fr; gap: 14px; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .moment .uur { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .moment .wat { font-size: 18px; font-weight: 600; }
+  .chip { display: inline-block; margin-top: 4px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border: 1.5px solid var(--ink); border-radius: 99px; }
+  .chip.activiteit { background: var(--ink); color: var(--bone); }
+
+  @media (max-width: 640px) { .wrap { padding: 20px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="eyebrow">Teambuilding · fictieve reis</p>
+  <h1>onze tweedaagse<span class="dot">.</span></h1>
+  <p class="lead">Twee dagen samen weg. Hieronder staat wat we doen en wanneer.</p>
+</div></header>
+<main class="wrap"><div id="dagen"></div></main>
+<script>
+const programma = [
+  { dag: 'dag 1', uur: '08:00', wat: 'Bus heen', soort: 'vervoer' },
+  { dag: 'dag 1', uur: '10:30', wat: 'Kajakken', soort: 'activiteit' },
+  { dag: 'dag 1', uur: '13:00', wat: 'Lunch', soort: 'eten' },
+  { dag: 'dag 1', uur: '15:00', wat: 'Wandeling met gids', soort: 'activiteit' },
+  { dag: 'dag 1', uur: '19:00', wat: 'Avondeten', soort: 'eten' },
+  { dag: 'dag 1', uur: '22:00', wat: 'Overnachting met ontbijt', soort: 'verblijf' },
+  { dag: 'dag 2', uur: '10:00', wat: 'Workshop koken met lunch', soort: 'activiteit' },
+  { dag: 'dag 2', uur: '14:30', wat: 'Afsluiter met een drankje', soort: 'eten' },
+  { dag: 'dag 2', uur: '16:00', wat: 'Bus terug', soort: 'vervoer' },
+];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const dagen = [...new Set(programma.map(r => r.dag))];
+document.getElementById('dagen').innerHTML = `<div class="dagen">${dagen.map(d => `
+  <article class="dag"><h2>${esc(d)}<span class="dot">.</span></h2>
+    ${programma.filter(r => r.dag === d).map(r => `<div class="moment"><span class="uur">${esc(r.uur)}</span><div><p class="wat">${esc(r.wat)}</p><span class="chip ${esc(r.soort)}">${esc(r.soort)}</span></div></div>`).join('')}
+  </article>`).join('')}</div>`;
+</script>
+</body>
+</html>
