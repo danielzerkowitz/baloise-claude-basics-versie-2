@@ -41,10 +41,6 @@ window.NOTITIES = {
   ],
   'oef-model-b': ['Eerst laten kiezen, dan → voor het antwoord.'],
   'oef-model-c': ['Eerst laten kiezen, dan → voor het antwoord.'],
-  'koffie': [
-    'Zelfde persoon, zelfde verstand: alleen hoe wakker verschilt.',
-    'Slimmer model en meer inspanning tellen allebei, en kosten allebei.'
-  ],
   'denk-stagiair': [
     'Geef het antwoord niet zelf.',
     'Laat de flip-over staan: je wijst er straks naar.'
@@ -67,12 +63,5 @@ window.NOTITIES = {
     'Zeg "als één html-bestand": anders komt er een spreadsheet of een script.',
     'Klik pas als ze zelf geprobeerd hebben.',
     'Deel de rekentool niet.'
-  ],
-  'oef-controle': [
-    '"Het ziet er goed uit" is geen controle.',
-    'Vangnet: 290 euro per persoon bij twaalf.'
-  ],
-  'ai-act': [
-    'Mijn lezing, geen juridisch advies.'
   ]
 };
