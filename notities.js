@@ -17,7 +17,6 @@ window.NOTITIES = {
     'Deterministisch tegenover probabilistisch.',
     'Moet het héél voorspelbaar en accuraat zijn? Kies deterministisch.'
   ],
-  'oef-sorteren-1': ['Druk pas op → als de groep gekozen heeft.'],
   'misser': ['Vraag het de groep, zonder post-its.'],
   'misser-oorzaken': [
     'Info ontbrak: Claude kent het budget niet. Vaag: "zoek iets leuks voor het team".',
@@ -32,21 +31,14 @@ window.NOTITIES = {
   'oef-doel': [
     'Eerst de kale vraag, zonder doel, materiaal of klaar.',
     'Klik pas als ze zelf geprobeerd hebben.',
-    'Dit gesprek haal je in blok 6 terug met /resume.'
+    'Blijf in dit gesprek: de volgende oefening kiest één voorstel.'
   ],
-  'oef-model-a': [
-    'Eerst laten kiezen, dan → voor het antwoord.',
-    'Toon welke modellen er echt in de lijst staan, en de inspanning.',
-    'Geen enkel juist antwoord: wie hoger kiest, zegt wat het oplevert.'
-  ],
-  'oef-model-b': ['Eerst laten kiezen, dan → voor het antwoord.'],
-  'oef-model-c': ['Eerst laten kiezen, dan → voor het antwoord.'],
   'denk-stagiair': [
     'Geef het antwoord niet zelf.',
     'Laat de flip-over staan: je wijst er straks naar.'
   ],
   'oef-programma': [
-    'Eerst het plan, dan pas uitvoeren (tip 12).',
+    'Eerst het plan, dan pas uitvoeren (tip 8).',
     'Controleer één prijs tegen de bron.',
     'Vangnet: props/voorbeeld-programma.md.'
   ],
@@ -63,5 +55,10 @@ window.NOTITIES = {
     'Zeg "als één html-bestand": anders komt er een spreadsheet of een script.',
     'Klik pas als ze zelf geprobeerd hebben.',
     'Deel de rekentool niet.'
+  ],
+  'oef-ado': [
+    'Claude leest alleen: er gaat niets naar Azure DevOps.',
+    'Geen verbinding? Stap 3, of plak props/voorbeeld-workitems.md.',
+    'Niet getest in Claude Code bij Baloise.'
   ]
 };
