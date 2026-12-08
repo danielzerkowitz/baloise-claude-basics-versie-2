@@ -22,17 +22,17 @@ window.NOTITIES = {
   'misser-oorzaken': [
     'Info ontbrak: Claude kent het budget niet. Vaag: "zoek iets leuks voor het team".',
     'Modelfout: alles stond erin, toch telt Claude de prijzen verkeerd op.',
-    'Past niet: de btw op een factuur (vaste regels), wie er mee mag (een mens).'
+    'Past niet: een premie berekenen (vaste regels), wie er mee mag (een mens).'
   ],
   'oef-project': [
     'Kader op de flip-over vóór iemand typt.',
-    'Laatste stap: nieuwe chat in het project en vraag naar de context. Noemt Claude het budget?',
-    'Kent Claude het budget niet? Zet het kader ook in Instructions.'
+    'Laatste stap: /clear en vraag naar het budget. Noemt Claude het?',
+    'Kent Claude het budget niet? Open CLAUDE.md: staat het kader erin?'
   ],
   'oef-doel': [
-    'Eerst de kale vraag in een gewone chat, buiten het project.',
+    'Eerst de kale vraag, zonder doel, materiaal of klaar.',
     'Klik pas als ze zelf geprobeerd hebben.',
-    'Laat de chat staan: in blok 6 kies je er één voorstel uit.'
+    'Dit gesprek haal je in blok 6 terug met /resume.'
   ],
   'oef-model-a': [
     'Eerst laten kiezen, dan → voor het antwoord.',
@@ -41,7 +41,6 @@ window.NOTITIES = {
   ],
   'oef-model-b': ['Eerst laten kiezen, dan → voor het antwoord.'],
   'oef-model-c': ['Eerst laten kiezen, dan → voor het antwoord.'],
-  'oef-model-d': ['Eerst laten kiezen, dan → voor het antwoord.'],
   'koffie': [
     'Zelfde persoon, zelfde verstand: alleen hoe wakker verschilt.',
     'Slimmer model en meer inspanning tellen allebei, en kosten allebei.'
@@ -56,36 +55,22 @@ window.NOTITIES = {
     'Vangnet: props/voorbeeld-programma.md.'
   ],
   'oef-skill': [
-    'Project: deze reis. Skill: elke uitstap.',
-    'Stap 4 buiten het project, anders weet Claude het al uit Context.',
-    'Niet getest op het Team-account van Baloise.'
-  ],
-  'demo-chrome': [
-    'Verdeel de groep in drie vóór je start: brein, tools, toezicht.',
-    'Modus op handmatig goedkeuren. Betaal niet.',
-    'Loopt het vast: schermopname.'
-  ],
-  'demo-n8n': [
-    'Laat de groep de vraag kiezen: offerte, klacht of afspraak.',
-    'Open het concept in Gmail: de flow verstuurt niets.'
+    'CLAUDE.md: deze reis. Skill: de stijl van alles wat je laat bouwen.',
+    'Kan Claude de website niet lezen: laat de kleuren en het lettertype typen.',
+    'Niet getest in Claude Code bij Baloise.'
   ],
   'demo-bouwen': [
-    'Nieuwe chat in het project: je plakt niets.',
+    '/clear in de map: je plakt niets.',
     'Kijk: staat er geen prijs op?'
   ],
   'oef-rekentool': [
-    'Zeg "als artefact" en "geen spreadsheet of bestand".',
+    'Zeg "als één html-bestand": anders komt er een spreadsheet of een script.',
     'Klik pas als ze zelf geprobeerd hebben.',
     'Deel de rekentool niet.'
   ],
   'oef-controle': [
     '"Het ziet er goed uit" is geen controle.',
     'Vangnet: 290 euro per persoon bij twaalf.'
-  ],
-  'oef-design-system': [
-    'Eén design system voor het team: kies samen het beste en deel alleen dat.',
-    'Delen met de organisatie, geen publieke link.',
-    'Niet getest op het Team-account van Baloise.'
   ],
   'ai-act': [
     'Mijn lezing, geen juridisch advies.'

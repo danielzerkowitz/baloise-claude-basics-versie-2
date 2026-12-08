@@ -29,7 +29,6 @@ body { font-family: 'Baloise Create Text', Arial, sans-serif; color: var(--ink);
 #b7, #b7 ~ section { --signal: var(--yellow); }
 #b8, #b8 ~ section { --signal: var(--green); }
 #b9, #b9 ~ section { --signal: var(--purple); }
-#b10, #b10 ~ section { --signal: var(--red); }
 section { counter-increment: page; }
 
 /* base slide */
@@ -38,7 +37,7 @@ section { counter-increment: page; }
 .s h1, .s h2, .s h3 { font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; letter-spacing: -0.02em; }
 .dot { color: inherit; }
 /* koppen staan in de html in kleine letters; Baloise schrijft een zin met een hoofdletter */
-.s :is(h1, h2, h3)::first-letter, .sideword::first-letter, .halte::first-letter, .rust::first-letter { text-transform: uppercase; }
+.s :is(h1, h2, h3)::first-letter, .sideword::first-letter, .halte::first-letter { text-transform: uppercase; }
 
 /* footer band: wordmark left, page number right, one pinned row */
 .foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; height: 24px; display: flex; justify-content: space-between; align-items: center; }
@@ -66,10 +65,6 @@ section { counter-increment: page; }
 .red .sub { font-size: 48px; color: var(--on-signal); }
 .huge { font-size: 300px; line-height: 0.9; }
 .red .huge { color: var(--on-signal); }
-.pause .sub { padding-top: 56px; }
-/* pauze: de punt verlaat het woord en stuitert over het rode vlak (alleen in de deck, zie index.html) */
-.stuiter { display: none; position: absolute; left: 0; top: 0; }
-.stuiter::before { content: ''; position: absolute; left: 0; top: 0; width: 64px; height: 60px; background: var(--ink); }
 
 /* block opener */
 .opener { justify-content: space-between; gap: 0; }
@@ -78,7 +73,7 @@ section { counter-increment: page; }
 .opener h1 { font-size: 120px; line-height: 1; max-width: 1664px; }
 /* route: boven op een blokopener een halte per blok. De rode punt staat op het blok van nu (--n), wat achter de rug is, is wit.
    --lijn-muted is dekkend: lijn en ring mogen niet door elkaar schijnen */
-.route { --stap: 76px; --blokken: 10; position: absolute; right: 118px; top: 114px; width: calc(var(--blokken) * var(--stap)); height: 56px;
+.route { --stap: 76px; --blokken: 9; position: absolute; right: 118px; top: 114px; width: calc(var(--blokken) * var(--stap)); height: 56px;
   background: radial-gradient(circle closest-side, var(--ink) 0 7px, var(--lijn-muted) 8px 11px, transparent 12px) left center / var(--stap) 56px repeat-x,
     linear-gradient(var(--lijn-muted), var(--lijn-muted)) calc(var(--stap) / 2) center / calc(100% - var(--stap)) 4px no-repeat; }
 .route::before { content: ''; position: absolute; left: 0; top: 0; height: 56px; width: calc((var(--n) - 1) * var(--stap) + 12px);
@@ -107,11 +102,6 @@ section { counter-increment: page; }
 .blokken .li::after { content: ''; position: absolute; left: 25px; top: 23px; width: 6px; height: calc(100% + 22px); background: var(--ink); }
 .blokken .li:last-child::after { display: none; }
 .blokken .col:first-child h3 + .li::before { background: var(--signal); color: var(--ink); }
-.blokken .li:has(+ .rust)::after { height: calc(100% + 4px); }
-.rust { position: relative; padding-left: 84px; font-size: 24px; line-height: 46px; font-weight: 700; color: var(--fg-muted); }
-.rust::before, .rust::after { content: ''; position: absolute; top: 9px; width: 9px; height: 28px; background: var(--ink); }
-.rust::before { left: 15px; }
-.rust::after { left: 32px; }
 .row { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; column-gap: 32px; }
 .card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 16px; padding: 40px; border: 3px solid var(--ink); border-radius: 12px; }
 .card > .k { align-self: start; padding-bottom: 8px; }
@@ -235,16 +225,13 @@ section { counter-increment: page; }
 
 /* flows */
 .flow { flex: 1; display: grid; grid-auto-flow: column; grid-template-columns: 1fr 80px 1fr 80px 1fr; grid-template-rows: 1fr auto auto; column-gap: 20px; }
-.fsmall .flow { grid-template-columns: 1fr 80px 1fr 80px 1fr 80px 1fr; }
 .arr { grid-row: 1 / span 3; align-self: center; width: 80px; height: 40px; background: var(--signal); }
 .fcard { padding: 32px; }
 .fcard h3 { grid-row: 2; }
 .fcard .t { grid-row: 3; }
 .fcard h3 { font-size: 48px; line-height: 1.05; }
-.fsmall .fcard h3 { font-size: 40px; }
 /* tekeningen boven in een flowkaart: robot, stekker, apps */
 .fcard .ill { grid-row: 1; align-self: center; justify-self: center; height: 264px; }
-.fsmall .fcard .ill { height: 180px; }
 .apps { display: grid; grid-template-columns: repeat(3, 112px); grid-auto-rows: 112px; gap: 20px; align-content: center; }
 .app { display: flex; align-items: center; justify-content: center; border: 3px solid var(--ink); border-radius: 12px; }
 .app svg { width: 68px; height: 68px; }
@@ -289,7 +276,7 @@ section { counter-increment: page; }
 .act .sub.antw { border-left: 8px solid var(--signal); padding-left: 32px; margin-top: 24px; }
 .ronde { font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 240px; line-height: 0.8; letter-spacing: -0.03em; color: var(--signal); }
 .ronde span { font-size: 72px; letter-spacing: -0.02em; color: var(--fg-on-ink-muted); margin-left: 12px; }
-/* de reis: de negen haltes van de draad onder elkaar. Wat achter de rug is, is wit; de rode punt staat op de oefening van nu */
+/* de reis: de acht haltes van de draad onder elkaar. Wat achter de rug is, is wit; de rode punt staat op de oefening van nu */
 .reis { justify-content: flex-start; gap: 36px; }
 .bord .k { color: var(--fg-on-ink-muted); }
 .haltes { display: flex; flex-direction: column; }

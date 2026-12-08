@@ -1,6 +1,6 @@
 # Programma reis (fictief)
 
-Een fictieve tweedaagse voor twaalf collega's. Vangnet voor blok 6 en 8: wie geen eigen programma heeft, plakt deze tabel in Context van zijn project (Add text content, titel programma reis). De verwachte uitkomsten staan onderaan.
+Een fictieve tweedaagse voor twaalf collega's. Vangnet voor blok 6 en 7: wie geen eigen programma heeft, laat Claude deze tabel in de `CLAUDE.md` van zijn map `training` zetten. De verwachte uitkomsten staan onderaan.
 
 | Dag | Uur | Wat | Soort | Prijs | Per |
 | --- | --- | --- | --- | --- | --- |
