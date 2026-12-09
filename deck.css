@@ -267,7 +267,7 @@ section { counter-increment: page; }
 .act .sub.antw { border-left: 8px solid var(--signal); padding-left: 32px; margin-top: 24px; }
 .ronde { font-family: 'Baloise Create Headline', Arial, sans-serif; font-weight: 700; font-size: 240px; line-height: 0.8; letter-spacing: -0.03em; color: var(--signal); }
 .ronde span { font-size: 72px; letter-spacing: -0.02em; color: var(--fg-on-ink-muted); margin-left: 12px; }
-/* de reis: de acht haltes van de draad onder elkaar. Wat achter de rug is, is wit; de rode punt staat op de oefening van nu */
+/* de reis: de negen haltes van de draad onder elkaar. Wat achter de rug is, is wit; de rode punt staat op de oefening van nu */
 .reis { justify-content: flex-start; gap: 36px; }
 .bord .k { color: var(--fg-on-ink-muted); }
 .haltes { display: flex; flex-direction: column; }

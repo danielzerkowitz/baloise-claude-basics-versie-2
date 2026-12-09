@@ -19,42 +19,48 @@ window.NOTITIES = {
   ],
   'misser': ['Vraag het de groep, zonder post-its.'],
   'misser-oorzaken': [
-    'Info ontbrak: Claude kent het budget niet. Vaag: "zoek iets leuks voor het team".',
-    'Modelfout: alles stond erin, toch telt Claude de prijzen verkeerd op.',
-    'Past niet: een premie berekenen (vaste regels), wie er mee mag (een mens).'
+    'Info ontbrak: Claude kent de prijslijst niet. Vaag: "maak iets moois voor mijn klanten".',
+    'Modelfout: alles stond erin, toch telt Claude de premies verkeerd op.',
+    'Past niet: een premie berekenen (vaste regels), wie een polis krijgt (een mens).'
   ],
   'oef-project': [
-    'Kader op de flip-over vóór iemand typt.',
-    'Laatste stap: /clear en vraag naar het budget. Noemt Claude het?',
-    'Kent Claude het budget niet? Open CLAUDE.md: staat het kader erin?'
+    'Het principe: ai-os is de hoofdmap, elk project een submap.',
+    'Weet Claude na /clear niets? Open CLAUDE.md: staat het erin?',
+    'AGENTS.md: niet getest in Claude Code bij Baloise.'
   ],
   'oef-doel': [
     'Eerst de kale vraag, zonder doel, materiaal of klaar.',
     'Klik pas als ze zelf geprobeerd hebben.',
-    'Blijf in dit gesprek: de volgende oefening kiest één voorstel.'
+    'Wij zijn makelaar: het doel is een mooie website.'
   ],
   'denk-stagiair': [
     'Geef het antwoord niet zelf.',
     'Laat de flip-over staan: je wijst er straks naar.'
   ],
-  'oef-programma': [
+  'oef-prijslijst': [
     'Eerst het plan, dan pas uitvoeren (tip 8).',
-    'Controleer één prijs tegen de bron.',
-    'Vangnet: props/voorbeeld-programma.md.'
-  ],
-  'oef-skill': [
-    'CLAUDE.md: deze reis. Skill: de stijl van alles wat je laat bouwen.',
-    'Kan Claude de website niet lezen: laat de kleuren en het lettertype typen.',
-    'Niet getest in Claude Code bij Baloise.'
+    'Verzonnen prijzen: geen tarieven van Baloise.',
+    'Vangnet: props/voorbeeld-prijslijst.csv.'
   ],
   'demo-bouwen': [
     '/clear in de map: je plakt niets.',
-    'Kijk: staat er geen prijs op?'
+    'Nog geen huisstijl: die komt in de volgende oefening.',
+    'Laat de pagina open in de browser: straks zie je het verschil.'
+  ],
+  'oef-skill': [
+    'CLAUDE.md: dit project. Skill: de stijl van alles wat je laat bouwen.',
+    'Kan Claude de repo niet lezen? Vangnet: de kleuren en het lettertype uit ds/baloise/tokens.json.',
+    'Het verschil na herladen is het moment. Niet getest in Claude Code bij Baloise.'
+  ],
+  'oef-bijwerken': [
+    'Twee skills: huisstijl is van jou, prijzen is van dit project.',
+    'Eén bron voor de cijfers: de lijst verandert, de website volgt.',
+    'Verzint Claude toch een prijs? Lees de regel in de skill na.'
   ],
   'oef-rekentool': [
     'Zeg "als één html-bestand": anders komt er een spreadsheet of een script.',
     'Klik pas als ze zelf geprobeerd hebben.',
-    'Deel de rekentool niet.'
+    'Tel één pakket zelf na, met de lijst ernaast.'
   ],
   'oef-ado': [
     'Claude leest alleen: er gaat niets naar Azure DevOps.',

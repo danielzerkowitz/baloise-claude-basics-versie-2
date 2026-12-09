@@ -1,6 +1,6 @@
 # Work items (fictief)
 
-Tien fictieve work items voor een team dat aan de schadeaangifte werkt. Plan B voor oefening 8: wie geen verbinding met Azure DevOps krijgt en geen bruikbare lijst laat verzinnen, plakt deze tabel in de chat en laat er de overzichtspagina van bouwen. De verwachte uitkomsten staan onderaan.
+Tien fictieve work items voor een team dat aan de schadeaangifte werkt. Plan B voor oefening 9: wie geen verbinding met Azure DevOps krijgt en geen bruikbare lijst laat verzinnen, plakt deze tabel in de chat en laat er de overzichtspagina van bouwen. De verwachte uitkomsten staan onderaan.
 
 | Id | Soort | Titel | Status | Toegewezen aan | Sprint | Punten |
 | --- | --- | --- | --- | --- | --- | --- |

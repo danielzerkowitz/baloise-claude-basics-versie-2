@@ -5,56 +5,104 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voorbeeld website · AI basics</title>
 <style>
-  /* Vangnet voor blok 7: zo kan de website van de eerste chat eruitzien. Het programma voor de collega's, zonder prijzen: dit is wat je deelt. Fictieve reis uit props/voorbeeld-programma.md. */
+  /* Vangnet voor blok 7: zo kan de website van oefening 5 eruitzien, nog zonder de huisstijl van oefening 6. Fictieve polissen en verzonnen premies uit props/voorbeeld-prijslijst.csv: geen tarieven van Baloise. */
   :root { --bone: #F1ECE2; --ink: #0F0F0F; --signal: #D63A2F; --muted: rgba(15,15,15,.62); --rule: rgba(15,15,15,.16); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Archivo, Arial, sans-serif; background: var(--bone); color: var(--ink); line-height: 1.4; }
   .wrap { max-width: 960px; margin: 0 auto; padding: 32px; }
   .dot { color: var(--signal); }
-  .sub { color: var(--muted); margin-bottom: 20px; }
   header { background: var(--ink); color: var(--bone); }
   header .eyebrow { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: rgba(241,236,226,.6); }
   header h1 { font-size: clamp(36px, 7vw, 64px); letter-spacing: -.03em; line-height: 1; margin: 10px 0 8px; }
   header .lead { color: rgba(241,236,226,.75); max-width: 560px; }
-  .warn { margin-top: 16px; padding: 10px 12px; border-left: 6px solid var(--signal); background: #fff; }
-  .dagen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
-  .dag { background: #fff; padding: 22px 24px 10px; border-top: 8px solid var(--ink); }
-  .dag:first-child { border-top-color: var(--signal); }
-  .dag h2 { font-size: 26px; letter-spacing: -.02em; margin-bottom: 10px; }
-  .moment { display: grid; grid-template-columns: 58px 1fr; gap: 14px; padding: 12px 0; border-top: 1px solid var(--rule); }
-  .moment .uur { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .moment .wat { font-size: 18px; font-weight: 600; }
-  .chip { display: inline-block; margin-top: 4px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border: 1.5px solid var(--ink); border-radius: 99px; }
-  .chip.activiteit { background: var(--ink); color: var(--bone); }
-
+  .warn { margin-bottom: 20px; padding: 10px 12px; border-left: 6px solid var(--signal); background: #fff; }
+  .chip { display: inline-block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border: 1.5px solid var(--ink); border-radius: 99px; }
   @media (max-width: 640px) { .wrap { padding: 20px; } }
+  .polissen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px; }
+  .polis { background: #fff; padding: 20px 22px; border-top: 8px solid var(--ink); display: flex; flex-direction: column; gap: 8px; }
+  .polis h2 { font-size: 21px; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; }
+  .polis .k { font-size: 13px; color: var(--muted); }
+  .polis .prijs { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .polis .prijs span { font-size: 14px; font-weight: 400; color: var(--muted); }
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <p class="eyebrow">Teambuilding · fictieve reis</p>
-  <h1>onze tweedaagse<span class="dot">.</span></h1>
-  <p class="lead">Twee dagen samen weg. Hieronder staat wat we doen en wanneer.</p>
+  <p class="eyebrow">Website · fictieve makelaar</p>
+  <h1>welke verzekering past bij jou<span class="dot">?</span></h1>
+  <p class="lead">Acht verzekeringen in gewone taal: wat ze dekken, voor wie ze zijn en wat ze per maand kosten.</p>
 </div></header>
-<main class="wrap"><div id="dagen"></div></main>
+<main class="wrap">
+  <p class="warn">Fictief voorbeeld: de premies zijn verzonnen en zijn geen tarieven van Baloise.</p>
+  <div id="polissen" class="polissen"></div>
+</main>
 <script>
-const programma = [
-  { dag: 'dag 1', uur: '08:00', wat: 'Bus heen', soort: 'vervoer' },
-  { dag: 'dag 1', uur: '10:30', wat: 'Kajakken', soort: 'activiteit' },
-  { dag: 'dag 1', uur: '13:00', wat: 'Lunch', soort: 'eten' },
-  { dag: 'dag 1', uur: '15:00', wat: 'Wandeling met gids', soort: 'activiteit' },
-  { dag: 'dag 1', uur: '19:00', wat: 'Avondeten', soort: 'eten' },
-  { dag: 'dag 1', uur: '22:00', wat: 'Overnachting met ontbijt', soort: 'verblijf' },
-  { dag: 'dag 2', uur: '10:00', wat: 'Workshop koken met lunch', soort: 'activiteit' },
-  { dag: 'dag 2', uur: '14:30', wat: 'Afsluiter met een drankje', soort: 'eten' },
-  { dag: 'dag 2', uur: '16:00', wat: 'Bus terug', soort: 'vervoer' },
+// Dezelfde rijen als props/voorbeeld-prijslijst.csv.
+const prijslijst = [
+  {
+    "polis": "Autoverzekering BA",
+    "soort": "mobiliteit",
+    "dekt": "Schade die je met je auto aan anderen toebrengt",
+    "wie": "Elke bestuurder: ze is verplicht",
+    "premie": 38
+  },
+  {
+    "polis": "Omnium",
+    "soort": "mobiliteit",
+    "dekt": "Schade aan je eigen auto, ook door diefstal of brand",
+    "wie": "Wie een recente auto heeft",
+    "premie": 54
+  },
+  {
+    "polis": "Brandverzekering",
+    "soort": "wonen",
+    "dekt": "Schade aan je woning en inboedel door brand, water of storm",
+    "wie": "Eigenaars en huurders",
+    "premie": 27
+  },
+  {
+    "polis": "Schuldsaldoverzekering",
+    "soort": "wonen",
+    "dekt": "Je woonkrediet als je overlijdt",
+    "wie": "Wie een woning koopt met een lening",
+    "premie": 18
+  },
+  {
+    "polis": "Familiale verzekering",
+    "soort": "gezin",
+    "dekt": "Schade die jij of je gezin aan anderen toebrengt",
+    "wie": "Elk gezin",
+    "premie": 8
+  },
+  {
+    "polis": "Rechtsbijstand",
+    "soort": "gezin",
+    "dekt": "De kosten van een advocaat en een procedure",
+    "wie": "Wie zijn rechten wil kunnen verdedigen",
+    "premie": 12
+  },
+  {
+    "polis": "Hospitalisatieverzekering",
+    "soort": "gezondheid",
+    "dekt": "De kosten van een opname in het ziekenhuis",
+    "wie": "Wie meer wil dan het ziekenfonds terugbetaalt",
+    "premie": 21
+  },
+  {
+    "polis": "Reisverzekering",
+    "soort": "reizen",
+    "dekt": "Annulatie, bagage en hulp in het buitenland",
+    "wie": "Wie een paar keer per jaar reist",
+    "premie": 9
+  }
 ];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const dagen = [...new Set(programma.map(r => r.dag))];
-document.getElementById('dagen').innerHTML = `<div class="dagen">${dagen.map(d => `
-  <article class="dag"><h2>${esc(d)}<span class="dot">.</span></h2>
-    ${programma.filter(r => r.dag === d).map(r => `<div class="moment"><span class="uur">${esc(r.uur)}</span><div><p class="wat">${esc(r.wat)}</p><span class="chip ${esc(r.soort)}">${esc(r.soort)}</span></div></div>`).join('')}
-  </article>`).join('')}</div>`;
+document.getElementById('polissen').innerHTML = prijslijst.map(p => `
+  <article class="polis"><span><span class="chip">${esc(p.soort)}</span></span><h2>${esc(p.polis)}<span class="dot">.</span></h2>
+    <p><span class="k">Wat ze dekt</span><br>${esc(p.dekt)}.</p>
+    <p><span class="k">Voor wie</span><br>${esc(p.wie)}.</p>
+    <p class="prijs">${p.premie} euro <span>per maand</span></p>
+  </article>`).join('');
 </script>
 </body>
 </html>

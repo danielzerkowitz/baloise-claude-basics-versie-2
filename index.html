@@ -193,6 +193,11 @@
   .toc a:hover { background: rgba(255,255,255,.1); }
   .toc a.cur { background: #b8b2ff; color: #000d6e; }
   .toc a.cur i { color: #000d6e; }
+  /* een voorbeeldprompt (.kopie) kopieer je met één klik */
+  body.deck .kopie { cursor: copy; }
+  body.deck span.kopie { text-decoration: underline dotted; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+  body.deck .bstep:not(.pending) .kopie:hover, body.deck .kopie:not(.bstep):hover, body.deck .kopie.bstep:not(.pending):hover { outline: 4px solid var(--signal); outline-offset: 8px; border-radius: 4px; }
+  .kopiemelding { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 20px; border-radius: 99px; background: #000d6e; color: #fff; font: 700 18px 'Baloise Create Text', Arial, sans-serif; box-shadow: 0 0 0 3px #fff; }
   .help { position: fixed; right: 16px; bottom: 12px; color: rgba(255,255,255,.35); font: 13px Arial, sans-serif; }
 </style>
 </head>
@@ -210,7 +215,7 @@
 <section id="agenda" class="s content" data-transition="fade">
 <p class="eyebrow">Vandaag</p>
 <h2>eerst de theorie, dan aan de slag<span class="dot">.</span></h2>
-<div class="cols blokken"><div class="col"><p class="k">Blok 1 tot 6</p><h3>de theorie</h3><p class="li">Machine learning en gen AI</p><p class="li">Wat is een LLM</p><p class="li">Regels of AI</p><p class="li">Van prompt naar context</p><p class="li">Welk model, welke taak</p><p class="li">Wat is een agent</p></div><div class="col"><p class="k">Blok 7</p><h3>aan de slag</h3><p class="li">Acht oefeningen in Claude Code, van een eerste vraag tot je eigen werk</p></div><div class="col"><p class="k">Blok 8</p><h3>bonus</h3><p class="li">Van prompt tot graph</p></div></div>
+<div class="cols blokken"><div class="col"><p class="k">Blok 1 tot 6</p><h3>de theorie</h3><p class="li">Machine learning en gen AI</p><p class="li">Wat is een LLM</p><p class="li">Regels of AI</p><p class="li">Van prompt naar context</p><p class="li">Welk model, welke taak</p><p class="li">Wat is een agent</p></div><div class="col"><p class="k">Blok 7</p><h3>aan de slag</h3><p class="li">Negen oefeningen in Claude Code, van een eerste vraag tot je eigen werk</p></div><div class="col"><p class="k">Blok 8</p><h3>bonus</h3><p class="li">Van prompt tot graph</p></div></div>
 <div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
 </section>
 
@@ -307,7 +312,7 @@
 <x-shape kind="ellipse" class="tdisc"></x-shape>
 <p class="tnum">1</p>
 <p class="eyebrow">02 · Tip 1</p>
-<div class="grow"><h2 class="big">zeg erbij voor wie<br>en waarvoor<span class="dot">.</span></h2><p class="sub">Het model gaat door op wat er al staat. Wat jij erbij zet, stuurt het antwoord.</p><div class="prompt us"><p class="k">Bijvoorbeeld, als user story</p><p class="pt">Als projectleider wil ik een uitnodiging voor de teamreis, zodat mijn collega’s zin krijgen om mee te gaan.</p></div></div>
+<div class="grow"><h2 class="big">zeg erbij voor wie<br>en waarvoor<span class="dot">.</span></h2><p class="sub">Het model gaat door op wat er al staat. Wat jij erbij zet, stuurt het antwoord.</p><div class="prompt us"><p class="k">Bijvoorbeeld, als user story</p><p class="pt kopie">Als makelaar wil ik een website over de soorten verzekeringen, zodat mijn klanten weten welke ze nodig hebben.</p></div></div>
 <div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
 </section>
 
@@ -569,76 +574,87 @@
 <section id="demo-twee-keer" class="s act" data-transition="fade">
 <div class="side dark"></div>
 <p class="sideword">oefening</p>
-<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte nu">vraag</span><span class="halte">map</span><span class="halte">voorstel</span><span class="halte">programma</span><span class="halte">design system</span><span class="halte">website</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte nu">vraag</span><span class="halte">map</span><span class="halte">doel</span><span class="halte">prijslijst</span><span class="halte">website</span><span class="halte">huisstijl</span><span class="halte">bijwerken</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
 <p class="eyebrow">07 · Oefening 1</p>
-<div class="grow"><h2>iedereen typt<br>dezelfde vraag<span class="dot">.</span></h2><div class="prompt"><p class="k">Typ dit</p><p class="pt">Welke vijf teambuildings zijn populair?</p></div><div class="subs"><p class="sub">Leg je antwoord naast dat van je buur. Wat verschilt?</p></div></div>
+<div class="grow"><h2>iedereen typt<br>dezelfde vraag<span class="dot">.</span></h2><div class="prompt"><p class="k">Typ dit</p><p class="pt kopie">Welke soorten verzekeringen zijn er?</p></div><div class="subs"><p class="sub">Leg je antwoord naast dat van je buur. Wat verschilt?</p></div></div>
 <div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
 </section>
 
 <section id="oef-project" class="s act" data-transition="fade" data-build>
 <div class="side dark"></div>
 <p class="sideword">oefening</p>
-<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte nu">map</span><span class="halte">voorstel</span><span class="halte">programma</span><span class="halte">design system</span><span class="halte">website</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte nu">map</span><span class="halte">doel</span><span class="halte">prijslijst</span><span class="halte">website</span><span class="halte">huisstijl</span><span class="halte">bijwerken</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
 <p class="eyebrow">07 · Oefening 2</p>
-<h2 class="ptitel">maak je map: training<span class="dot">.</span></h2>
-<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Flip-over: aantal collega’s, budget per persoon, afstand.</p></div><div class="st"><p class="sn">2</p><p class="t">Maak een map training en start er claude in.</p></div><div class="st"><p class="sn">3</p><p class="t">Vraag: zet in CLAUDE.md wie ik ben, wat ik doe en hoe ik mijn antwoorden wil.</p></div><div class="st"><p class="sn">4</p><p class="t">Vraag: zet er het kader van de reis bij, met de drie getallen.</p></div><div class="st"><p class="sn">5</p><p class="t">Typ /clear en vraag: wat is ons budget per persoon?</p></div></div>
+<h2 class="ptitel">één map voor alles: ai-os<span class="dot">.</span></h2>
+<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Maak een map ai-os: daar komen al je projecten.</p></div><div class="st"><p class="sn">2</p><p class="t">Elk project is een submap: maak training en start er claude in.</p></div><div class="st"><p class="sn">3</p><p class="t">Vraag: <span class="kopie">zet in CLAUDE.md wie ik ben, wat ik doe en hoe ik mijn antwoorden wil.</span></p></div><div class="st"><p class="sn">4</p><p class="t">Typ /clear en vraag: <span class="kopie">wat weet je over mij?</span></p></div><div class="st"><p class="sn">5</p><p class="t">Later: één AGENTS.md in ai-os, en elke AI leest mee.</p></div></div>
 <div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
 </section>
 
 <section id="oef-doel" class="s act" data-transition="fade" data-build>
 <div class="side dark"></div>
 <p class="sideword">oefening</p>
-<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte nu">voorstel</span><span class="halte">programma</span><span class="halte">design system</span><span class="halte">website</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte nu">doel</span><span class="halte">prijslijst</span><span class="halte">website</span><span class="halte">huisstijl</span><span class="halte">bijwerken</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
 <p class="eyebrow">07 · Oefening 3</p>
-<div class="grow"><h2>van vage vraag<br>naar helder doel<span class="dot">.</span></h2><div class="subs"><p class="sub">Wat wil je bereiken?</p><p class="sub">Welk materiaal hoort erbij?</p><p class="sub">Waaraan zie je dat het klaar is?</p><p class="sub antw">Mijn doel: een tweedaagse waar het hele team zin in heeft. De helft wil iets actiefs, twee collega’s eten vegetarisch. Het is klaar als ik drie voorstellen in een tabel heb, met de prijs per persoon, de reistijd en de bronnen. <b class="magie">Stel me eerst de vragen die je nodig hebt, één per keer.</b></p></div></div>
+<div class="grow"><h2>van vage vraag<br>naar helder doel<span class="dot">.</span></h2><div class="subs"><p class="sub">Wat wil je bereiken?</p><p class="sub">Welk materiaal hoort erbij?</p><p class="sub">Waaraan zie je dat het klaar is?</p><p class="sub antw kopie">Ik ben makelaar. Mijn doel: een mooie website die mijn klanten de soorten verzekeringen uitlegt, in gewone taal. Het is klaar als ik één pagina heb, met per verzekering wat ze dekt en voor wie ze is. <b class="magie">Stel me eerst de vragen die je nodig hebt, één per keer.</b></p></div></div>
 <div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
 </section>
 
-<section id="oef-programma" class="s act" data-transition="fade" data-build>
+<section id="oef-prijslijst" class="s act" data-transition="fade" data-build>
 <div class="side dark"></div>
 <p class="sideword">oefening</p>
-<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte af">voorstel</span><span class="halte nu">programma</span><span class="halte">design system</span><span class="halte">website</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte af">doel</span><span class="halte nu">prijslijst</span><span class="halte">website</span><span class="halte">huisstijl</span><span class="halte">bijwerken</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
 <p class="eyebrow">07 · Oefening 4</p>
-<h2 class="ptitel">kies je programma<span class="dot">.</span></h2>
-<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Kies één van je drie voorstellen.</p></div><div class="st"><p class="sn">2</p><p class="t">Vraag eerst het plan. Voer nog niets uit.</p></div><div class="st"><p class="sn">3</p><p class="t">Stuur het plan bij. Dan: voer het uit, in een tabel.</p></div><div class="st"><p class="sn">4</p><p class="t">Vraag: zet het programma met de tabel in CLAUDE.md.</p></div><div class="st"><p class="sn">5</p><p class="t">Typ /clear en vraag: wat doen we op dag 2 om 14 uur?</p></div></div>
+<h2 class="ptitel">maak je prijslijst<span class="dot">.</span></h2>
+<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Vraag: <span class="kopie">geef eerst je plan voor een prijslijst per polis, als csv. Voer nog niets uit.</span></p></div><div class="st"><p class="sn">2</p><p class="t">Stuur het plan bij. Dan: <span class="kopie">maak prijslijst.csv, met puntkomma’s en verzonnen prijzen.</span></p></div><div class="st"><p class="sn">3</p><p class="t">Open het bestand in Excel: staat elke polis op een eigen rij?</p></div><div class="st"><p class="sn">4</p><p class="t">Vraag: <span class="kopie">zet in CLAUDE.md dat we makelaar zijn en dat de prijzen in prijslijst.csv staan.</span></p></div><div class="st"><p class="sn">5</p><p class="t">Typ /clear en vraag: <span class="kopie">welke polis is het duurst?</span></p></div></div>
+<div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
+</section>
+
+<section id="demo-bouwen" class="s act" data-transition="fade" data-build>
+<div class="side dark"></div>
+<p class="sideword">oefening</p>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte af">doel</span><span class="halte af">prijslijst</span><span class="halte nu">website</span><span class="halte">huisstijl</span><span class="halte">bijwerken</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
+<p class="eyebrow">07 · Oefening 5</p>
+<h2 class="ptitel">bouw je website<span class="dot">.</span></h2>
+<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Typ /clear en vraag: <span class="kopie">bouw een website over onze verzekeringen, als één html-bestand, met de prijzen uit prijslijst.csv.</span></p></div><div class="st"><p class="sn">2</p><p class="t">Open het bestand in je browser: klopt elke prijs met de lijst?</p></div><div class="st"><p class="sn">3</p><p class="t">Stuur één keer bij: wat moet er anders?</p></div><div class="st"><p class="sn">4</p><p class="t">Laat het bestand open staan: je hebt het zo weer nodig.</p></div></div>
 <div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
 </section>
 
 <section id="oef-skill" class="s act" data-transition="fade" data-build>
 <div class="side dark"></div>
 <p class="sideword">oefening</p>
-<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte af">voorstel</span><span class="halte af">programma</span><span class="halte nu">design system</span><span class="halte">website</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
-<p class="eyebrow">07 · Oefening 5</p>
-<h2 class="ptitel">maak een design system als skill<span class="dot">.</span></h2>
-<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Typ /clear en vraag: maak een design system uit de website van Baloise, als skill.</p></div><div class="st"><p class="sn">2</p><p class="t">Lees hem na: kloppen de kleuren, het lettertype en de toon?</p></div><div class="st"><p class="sn">3</p><p class="t">Laat hem bewaren als persoonlijke skill, voor al je mappen.</p></div><div class="st"><p class="sn">4</p><p class="t">Typ /clear en vraag: maak een uitnodiging voor het personeelsfeest, als html-bestand.</p></div><div class="st"><p class="sn">5</p><p class="t">Open het bestand: draagt het de stijl van Baloise?</p></div></div>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte af">doel</span><span class="halte af">prijslijst</span><span class="halte af">website</span><span class="halte nu">huisstijl</span><span class="halte">bijwerken</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
+<p class="eyebrow">07 · Oefening 6</p>
+<h2 class="ptitel">maak je huisstijl als skill<span class="dot">.</span></h2>
+<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Typ /clear en vraag: <span class="kopie">maak een skill huisstijl, uit het design system op https://github.com/helvetia-design/system</span></p></div><div class="st"><p class="sn">2</p><p class="t">Lees hem na: kloppen de kleuren en het lettertype?</p></div><div class="st"><p class="sn">3</p><p class="t">Vraag: <span class="kopie">bewaar hem als persoonlijke skill, voor al mijn mappen.</span></p></div><div class="st"><p class="sn">4</p><p class="t">Typ /clear en vraag: <span class="kopie">zet onze website in onze huisstijl.</span></p></div><div class="st"><p class="sn">5</p><p class="t">Herlaad de pagina in je browser: wat is er veranderd?</p></div></div>
 <div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
 </section>
 
-<section id="demo-bouwen" class="s act" data-transition="fade">
+<section id="oef-bijwerken" class="s act" data-transition="fade" data-build>
 <div class="side dark"></div>
 <p class="sideword">oefening</p>
-<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte af">voorstel</span><span class="halte af">programma</span><span class="halte af">design system</span><span class="halte nu">website</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
-<p class="eyebrow">07 · Oefening 6</p>
-<div class="grow"><h2>bouw de website<br>van je reis<span class="dot">.</span></h2><div class="subs"><p class="sub">Typ /clear in je map training.</p><p class="sub">Bouw me een website rond ons programma, in ons design system.</p><p class="sub">Voor je collega’s: zonder prijzen.</p><p class="sub">Wat erbij komt, kies je zelf.</p></div></div>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte af">doel</span><span class="halte af">prijslijst</span><span class="halte af">website</span><span class="halte af">huisstijl</span><span class="halte nu">bijwerken</span><span class="halte">rekentool</span><span class="halte">Azure DevOps</span></div></div>
+<p class="eyebrow">07 · Oefening 7</p>
+<h2 class="ptitel">maak een skill die je website bijwerkt<span class="dot">.</span></h2>
+<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Typ /clear en vraag: <span class="kopie">maak in deze map een skill prijzen: die werkt onze website bij uit prijslijst.csv en verzint nooit een prijs.</span></p></div><div class="st"><p class="sn">2</p><p class="t">Lees hem na: staat erin waar de prijzen vandaan komen?</p></div><div class="st"><p class="sn">3</p><p class="t">Pas één prijs aan in prijslijst.csv. Typ /clear en vraag: <span class="kopie">werk de website bij.</span></p></div><div class="st"><p class="sn">4</p><p class="t">Herlaad de pagina: is alleen die prijs veranderd?</p></div><div class="st"><p class="sn">5</p><p class="t">Vraag de prijs van een polis die niet in de lijst staat. Wat zegt Claude?</p></div></div>
 <div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
 </section>
 
 <section id="oef-rekentool" class="s act" data-transition="fade" data-build>
 <div class="side dark"></div>
 <p class="sideword">oefening</p>
-<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte af">voorstel</span><span class="halte af">programma</span><span class="halte af">design system</span><span class="halte af">website</span><span class="halte nu">rekentool</span><span class="halte">Azure DevOps</span></div></div>
-<p class="eyebrow">07 · Oefening 7</p>
-<div class="grow"><h2>past het in<br>ons budget<span class="dot">?</span></h2><div class="subs"><p class="sub">Weer /clear: één doel, één chat.</p><p class="sub">Een rekentool om mee te kiezen. Alleen voor jou.</p><p class="sub antw">Bouw als één html-bestand een interactieve rekentool voor ons budget, uit het programma en het kader in CLAUDE.md. Ik wil onderdelen aan- en uitzetten, het aantal deelnemers met een schuif kiezen en per persoon zien of we binnen het budget blijven. Deel een prijs per groep door het aantal deelnemers. <b class="magie">Stel me eerst je vragen, één per keer, en geef dan je plan.</b></p></div></div>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte af">doel</span><span class="halte af">prijslijst</span><span class="halte af">website</span><span class="halte af">huisstijl</span><span class="halte af">bijwerken</span><span class="halte nu">rekentool</span><span class="halte">Azure DevOps</span></div></div>
+<p class="eyebrow">07 · Oefening 8</p>
+<div class="grow"><h2>wat kost<br>mijn pakket<span class="dot">?</span></h2><div class="subs"><p class="sub">Weer /clear: één doel, één chat.</p><p class="sub">Een rekentool voor de klant van de makelaar.</p><p class="sub antw kopie">Bouw als één html-bestand een interactieve rekentool, in onze huisstijl, met de polissen en de premies uit prijslijst.csv. Ik wil polissen aan- en uitzetten en het totaal per maand en per jaar zien. <b class="magie">Stel me eerst je vragen, één per keer, en geef dan je plan.</b></p></div></div>
 <div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
 </section>
 
 <section id="oef-ado" class="s act" data-transition="fade" data-build>
 <div class="side dark"></div>
 <p class="sideword">oefening</p>
-<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte af">voorstel</span><span class="halte af">programma</span><span class="halte af">design system</span><span class="halte af">website</span><span class="halte af">rekentool</span><span class="halte nu">Azure DevOps</span></div></div>
-<p class="eyebrow">07 · Oefening 8</p>
+<div class="bord reis"><span class="k">De reis</span><div class="haltes"><span class="halte af">vraag</span><span class="halte af">map</span><span class="halte af">doel</span><span class="halte af">prijslijst</span><span class="halte af">website</span><span class="halte af">huisstijl</span><span class="halte af">bijwerken</span><span class="halte af">rekentool</span><span class="halte nu">Azure DevOps</span></div></div>
+<p class="eyebrow">07 · Oefening 9</p>
 <h2 class="ptitel">nu met je eigen werk<span class="dot">.</span></h2>
-<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Typ /clear en vraag: connect to azure devops.</p></div><div class="st"><p class="sn">2</p><p class="t">Vraag: welke work items staan op mijn naam? Zet ze in een tabel.</p></div><div class="st"><p class="sn">3</p><p class="t">Geen verbinding? Vraag: verzin tien work items voor een team als het mijne, in een tabel.</p></div><div class="st"><p class="sn">4</p><p class="t">Vraag: bouw een overzichtspagina van die work items, in ons design system.</p></div><div class="st"><p class="sn">5</p><p class="t">Open het bestand: klopt elk item met de tabel?</p></div></div>
+<div class="steps pstap"><div class="st"><p class="sn">1</p><p class="t">Typ /clear en vraag: <span class="kopie">connect to azure devops</span>.</p></div><div class="st"><p class="sn">2</p><p class="t">Vraag: <span class="kopie">welke work items staan op mijn naam? Zet ze in een tabel.</span></p></div><div class="st"><p class="sn">3</p><p class="t">Geen verbinding? Vraag: <span class="kopie">verzin tien work items voor een team als het mijne, in een tabel.</span></p></div><div class="st"><p class="sn">4</p><p class="t">Vraag: <span class="kopie">bouw een overzichtspagina van die work items, in onze huisstijl.</span></p></div><div class="st"><p class="sn">5</p><p class="t">Open het bestand: klopt elk item met de tabel?</p></div></div>
 <div class="foot"><p class="wm">eigenheimer<span class="dot">.</span>studio</p></div>
 </section>
 
@@ -744,7 +760,24 @@
     else return;
     e.preventDefault();
   });
-  addEventListener('click', e => { if (!e.target.closest('a')) e.clientX < innerWidth / 3 ? prev() : next(); });
+  // een voorbeeldprompt (.kopie) kopieer je met één klik; zo'n klik bladert niet
+  let melding, weg;
+  const kopieer = el => {
+    let t = el.textContent.replace(/\s+/g, ' ').trim();
+    t = t.charAt(0).toUpperCase() + t.slice(1);
+    const oud = () => { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (_) {} a.remove(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(oud); else oud();
+    if (!melding) { melding = document.createElement('div'); melding.className = 'kopiemelding'; melding.setAttribute('role', 'status'); }
+    melding.textContent = 'Gekopieerd';
+    document.body.appendChild(melding);
+    clearTimeout(weg); weg = setTimeout(() => melding.remove(), 1400);
+  };
+  addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const k = e.target.closest('.kopie');
+    if (k && !k.closest('.pending')) return kopieer(k);
+    e.clientX < innerWidth / 3 ? prev() : next();
+  });
   const help = document.createElement('div');
   help.className = 'help';
   help.textContent = '← → bladeren · f volledig scherm · n presentatorweergave';
