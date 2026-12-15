@@ -159,14 +159,14 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
       <div class="side"><p class="verb">praten</p><p class="eyebrow">Oefening 2</p></div>
       <div class="body">
         <h3>één map voor alles: ai-os</h3>
-        <p class="what">Het principe: één hoofdmap <code>ai-os</code> voor al je projecten, met elk project in een eigen submap. Zet je later een <code>AGENTS.md</code> in die hoofdmap, dan kan elke AI-tool ze lezen. Je maakt de map <code>ai-os</code> met een submap <code>training</code> en start er Claude Code in. Je vraagt Claude om in <code>CLAUDE.md</code> te zetten wie je bent, wat je doet en hoe je je antwoorden wilt. Na <code>/clear</code> controleert een nieuw gesprek wat Claude over je weet. Dat elke AI-tool een <code>AGENTS.md</code> leest, is niet getest in Claude Code bij Baloise.</p>
+        <p class="what">Het principe: één hoofdmap <code>ai-os</code> voor al je projecten, met elk project in een eigen submap. Zet je later een <code>AGENTS.md</code> in die hoofdmap, dan kan elke AI-tool ze lezen. Je maakt de map <code>ai-os</code> en start er Claude Code in. Je vraagt Claude om in <code>CLAUDE.md</code> te zetten wie je bent, wat je doet en hoe je je antwoorden wilt: dat bestand staat in de hoofdmap en geldt voor elk project. Dan sluit je Claude met <code>/exit</code>, maak je de submap <code>training</code> en start je Claude daar. Je vraagt wat Claude over je weet: het leest de <code>CLAUDE.md</code> van de hoofdmap mee. Dat elke AI-tool een <code>AGENTS.md</code> leest, is niet getest in Claude Code bij Baloise.</p>
         <div class="io">
           <div><p class="eyebrow">Neemt mee</p><p>Tip 5 (zet het in CLAUDE.md). Niemand uploadt iets.</p></div>
-          <div><p class="eyebrow">Levert op</p><p>Een hoofdmap voor al je projecten, en een eerste project dat je kent en waarin alles vanaf nu getypt wordt.</p></div>
+          <div><p class="eyebrow">Levert op</p><p>Een hoofdmap die in elk project zegt wie je bent, en een eerste project waarin alles vanaf nu getypt wordt.</p></div>
         </div>
       </div>
     </div>
-    <div class="pass"><div><span>de map <code>training</code>, met wie je bent in <code>CLAUDE.md</code></span></div></div>
+    <div class="pass"><div><span>de map <code>training</code>, en wie je bent in de <code>CLAUDE.md</code> van <code>ai-os</code></span></div></div>
 
     <div class="step">
       <div class="side"><p class="verb">praten</p><p class="eyebrow">Oefening 3</p></div>
@@ -185,14 +185,14 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
       <div class="side"><p class="verb">vastleggen</p><p class="eyebrow">Oefening 4</p></div>
       <div class="body">
         <h3>maak je prijslijst</h3>
-        <p class="what">In hetzelfde gesprek vraag je eerst het plan voor een prijslijst per polis. Je stuurt het plan bij, en pas dan maakt Claude <code>prijslijst.csv</code>: per polis wat ze dekt, voor wie ze is en de premie per maand, met puntkomma’s zodat Excel het bestand met een dubbelklik opent. De prijzen zijn verzonnen: het zijn geen tarieven van Baloise. Je opent het bestand in Excel. Dan laat je Claude in <code>CLAUDE.md</code> zetten dat je hier makelaar bent en dat de prijzen in <code>prijslijst.csv</code> staan, zodat elk nieuw gesprek in de map de lijst vindt.</p>
+        <p class="what">In hetzelfde gesprek vraag je eerst het plan voor een prijslijst per polis. Je stuurt het plan bij, en pas dan maakt Claude <code>prijslijst.csv</code>: per polis wat ze dekt, voor wie ze is en de premie per maand, met puntkomma’s zodat Excel het bestand met een dubbelklik opent. De prijzen zijn verzonnen: het zijn geen tarieven van Baloise. Je opent het bestand in Excel en kijkt of elke polis op een eigen rij staat.</p>
         <div class="io">
-          <div><p class="eyebrow">Neemt mee</p><p>De tekst uit oefening 3, tip 5 (zet het in CLAUDE.md) en tip 8 (eerst het plan).</p></div>
-          <div><p class="eyebrow">Levert op</p><p>Eén bron voor de cijfers: <code>prijslijst.csv</code>. Na <code>/clear</code> weet Claude welke polis het duurst is.</p></div>
+          <div><p class="eyebrow">Neemt mee</p><p>De tekst uit oefening 3 en tip 8 (eerst het plan).</p></div>
+          <div><p class="eyebrow">Levert op</p><p>Eén bron voor de cijfers: <code>prijslijst.csv</code>. Elke vraag hierna noemt dat bestand.</p></div>
         </div>
       </div>
     </div>
-    <div class="pass"><div><span><code>prijslijst.csv</code> in je map, en de verwijzing in <code>CLAUDE.md</code></span></div></div>
+    <div class="pass"><div><span><code>prijslijst.csv</code> in je map</span></div></div>
 
     <div class="step">
       <div class="side"><p class="verb">bouwen</p><p class="eyebrow">Oefening 5</p></div>
@@ -200,7 +200,7 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
         <h3>bouw je website</h3>
         <p class="what">Na <code>/clear</code> in je map: “Bouw een website over onze verzekeringen, als één html-bestand, met de prijzen uit prijslijst.csv.” Je opent het bestand in je browser en legt het naast de lijst: klopt elke prijs? Je stuurt één keer bij. De website heeft nog geen huisstijl: Claude kiest zelf hoe ze eruitziet. Je laat de pagina open staan.</p>
         <div class="io">
-          <div><p class="eyebrow">Neemt mee</p><p><code>prijslijst.csv</code>, de verwijzing in <code>CLAUDE.md</code> en tip 4.</p></div>
+          <div><p class="eyebrow">Neemt mee</p><p><code>prijslijst.csv</code> en tip 4.</p></div>
           <div><p class="eyebrow">Levert op</p><p>Een website als html-bestand, met de prijzen uit de lijst en zonder huisstijl.</p></div>
         </div>
       </div>
@@ -250,7 +250,7 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
       <div class="side"><p class="verb">bouwen</p><p class="eyebrow">Oefening 9</p></div>
       <div class="body">
         <h3>nu met je eigen werk</h3>
-        <p class="what">Na <code>/clear</code>: “connect to azure devops”. Dan: welke work items staan op mijn naam, in een tabel. Daarna bouwt Claude een overzichtspagina van die work items, in de huisstijl, als html-bestand. Je legt de pagina naast de tabel. Claude leest alleen: er gaat niets naar Azure DevOps. Plan B, als de verbinding niet lukt: je laat Claude tien work items verzinnen voor een team als het jouwe, en bouwt de pagina daarmee.</p>
+        <p class="what">Na <code>/clear</code>: “connect to azure devops”. Dan: welke work items staan op mijn naam, in een tabel. Daarna bouwt Claude een overzichtspagina van die work items, in de huisstijl, als html-bestand. Je legt de pagina naast de tabel. Claude leest alleen: er gaat niets naar Azure DevOps. Lukt de verbinding niet, dan vervalt de oefening: er komen geen verzonnen work items in de plaats.</p>
         <div class="io">
           <div><p class="eyebrow">Neemt mee</p><p>Je huisstijl uit oefening 6, de slide <code>mcp</code>, tip 4 en tip 7 (geef toegang tot wat de taak nodig heeft).</p></div>
           <div><p class="eyebrow">Levert op</p><p>Een overzichtspagina van je eigen work items. Nog niet getest in Claude Code bij Baloise.</p></div>
@@ -261,7 +261,7 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
 
   <div class="net">
     <p class="eyebrow">Vangnet onder de draad</p>
-    <p>Wie geen bruikbare prijslijst heeft, zet <code>props/voorbeeld-prijslijst.csv</code> als <code>prijslijst.csv</code> in zijn map: acht fictieve polissen met een verzonnen premie per maand. Dat werkt in oefening 4 tot 8, en de verwachte uitkomsten staan onderaan <code>props/voorbeeld-prijslijst.md</code>: 187 euro per maand en 2.244 per jaar met alle polissen aan, 73 per maand voor autoverzekering BA, brand en familiale, 0 met alles uit. Zo kunnen de pagina’s eruitzien: <code>props/voorbeeld-website.html</code> en <code>props/voorbeeld-rekentool.html</code>. Voor oefening 9 staan er tien fictieve work items in <code>props/voorbeeld-workitems.md</code>, met de verwachte tellingen: wie geen verbinding heeft en geen bruikbare lijst laat verzinnen, plakt die tabel in de chat.</p>
+    <p>Wie geen bruikbare prijslijst heeft, zet <code>props/voorbeeld-prijslijst.csv</code> als <code>prijslijst.csv</code> in zijn map: acht fictieve polissen met een verzonnen premie per maand. Dat werkt in oefening 4 tot 8, en de verwachte uitkomsten staan onderaan <code>props/voorbeeld-prijslijst.md</code>: 187 euro per maand en 2.244 per jaar met alle polissen aan, 73 per maand voor autoverzekering BA, brand en familiale, 0 met alles uit. Zo kunnen de pagina’s eruitzien: <code>props/voorbeeld-website.html</code> en <code>props/voorbeeld-rekentool.html</code>. Voor oefening 9 is er geen vangnet: ze gaat alleen door als de verbinding met Azure DevOps werkt.</p>
   </div>
 </section>
 
@@ -383,7 +383,7 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
         </div>
         <div class="row">
           <div class="t"><i class="tag do">oefening</i><b>nu met je eigen werk</b><code>oef-ado</code></div>
-          <div class="c"><p class="eyebrow">Bouwt op</p><p>Je huisstijl uit oefening 6, de slide <code>mcp</code>, tip 4 en tip 7. Plan B zonder verbinding: tien verzonnen work items, of <code>props/voorbeeld-workitems.md</code>.</p></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Je huisstijl uit oefening 6, de slide <code>mcp</code>, tip 4 en tip 7. Alleen als de verbinding werkt.</p></div>
           <div class="c"><p class="eyebrow">Gaat naar</p><p>Het tipsoverzicht en de inventaris van use-cases.</p></div>
         </div>
       </div>

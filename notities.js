@@ -24,8 +24,8 @@ window.NOTITIES = {
     'Past niet: een premie berekenen (vaste regels), wie een polis krijgt (een mens).'
   ],
   'oef-project': [
-    'Het principe: ai-os is de hoofdmap, elk project een submap.',
-    'Weet Claude na /clear niets? Open CLAUDE.md: staat het erin?',
+    'ai-os: wie je bent, voor elk project. training: alleen dit project.',
+    'Weet Claude in training niets? Open ai-os/CLAUDE.md: staat het erin?',
     'AGENTS.md: niet getest in Claude Code bij Baloise.'
   ],
   'oef-doel': [
@@ -48,7 +48,7 @@ window.NOTITIES = {
     'Laat de pagina open in de browser: straks zie je het verschil.'
   ],
   'oef-skill': [
-    'CLAUDE.md: dit project. Skill: de stijl van alles wat je laat bouwen.',
+    'CLAUDE.md: wie je bent. Skill: de stijl van alles wat je laat bouwen.',
     'Kan Claude de repo niet lezen? Vangnet: de kleuren en het lettertype uit ds/baloise/tokens.json.',
     'Het verschil na herladen is het moment. Niet getest in Claude Code bij Baloise.'
   ],
@@ -64,7 +64,7 @@ window.NOTITIES = {
   ],
   'oef-ado': [
     'Claude leest alleen: er gaat niets naar Azure DevOps.',
-    'Geen verbinding? Stap 3, of plak props/voorbeeld-workitems.md.',
+    'Geen verbinding? Dan slaan we deze oefening over.',
     'Niet getest in Claude Code bij Baloise.'
   ]
 };
