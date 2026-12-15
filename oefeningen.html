@@ -127,7 +127,7 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
 <header>
   <p class="eyebrow">AI basics · Baloise · 17 december 2026</p>
   <h1>oefeningen<span class="dot">.</span></h1>
-  <p class="lead">Alle momenten waarop de groep iets doet of meekijkt, en wat elk moment doorgeeft aan het volgende. De draad is één oefencase die meegroeit: je bent makelaar en bouwt een website over de soorten verzekeringen. Een kale vraag wordt een helder doel, dan een prijslijst per polis, de website zelf, een huisstijl als skill waarmee je ze herstijlt, een skill die ze bijwerkt uit de lijst en een rekentool voor de klant. De laatste oefening stapt over naar je eigen werk in Azure DevOps. De theorie staat in blok 1 tot 6; alle oefeningen in Claude staan samen in blok 7, van eenvoudig naar meer. Blok 8 is een bonus.</p>
+  <p class="lead">Alle momenten waarop de groep iets doet of meekijkt, en wat elk moment doorgeeft aan het volgende. De draad is één oefencase die meegroeit: je bent makelaar en bouwt een website over de soorten verzekeringen. Een kale vraag wordt een helder doel, dan een prijslijst per polis, de website zelf, een huisstijl als skill waarmee je ze herstijlt, een skill die ze bijwerkt uit de lijst en een rekentool voor de klant. De laatste oefening stapt over naar je eigen werk in Azure DevOps. Het patroon: eerst een concept uitleggen, dan er meteen mee aan de slag. Oefening 1 komt meteen na tip 1 in blok 2, oefening 2 en 3 in blok 4, na tip 4 en na de drie dingen (doel, materiaal, klaar). In blok 5 krijgt elke oefening eerst haar eigen uitleg: tip 6 (eerst het plan) voor de prijslijst, <code>geen-code</code> voor de website, <code>skills</code> voor de huisstijl, vaste regels of AI en tip 7 voor de rekentool, <code>mcp</code> en tip 8 voor Azure DevOps. Blok 6 en 7 zijn bonus: wat is een agent en van prompt tot graph.</p>
   <ol class="verbs">
     <li><b>praten<span class="dot">.</span></b><span>Oefening 1 tot 4 · je vraagt, Claude antwoordt</span></li>
     <li><b>bouwen<span class="dot">.</span></b><span>Oefening 5 tot 9 · Claude bouwt een website, twee skills en een rekentool</span></li>
@@ -138,18 +138,18 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
   <div class="sechead">
     <p class="eyebrow">De draad</p>
     <h2>van kale vraag tot je eigen werk<span class="dot">.</span></h2>
-    <p>Negen oefeningen in blok 7. De eerste acht hebben elk het resultaat van de vorige nodig; de negende neemt de huisstijl mee naar je eigen werk. In de zwarte pil staat wat de deelnemer meeneemt naar de volgende stap.</p>
+    <p>Negen oefeningen: de eerste in blok 2, meteen na tip 1, de tweede en de derde in blok 4, meteen na tip 4 en na de drie dingen, de andere zes in blok 5, elk na de uitleg die ze nodig heeft. De eerste acht hebben elk het resultaat van de vorige nodig; de negende neemt de huisstijl mee naar je eigen werk. In de zwarte pil staat wat de deelnemer meeneemt naar de volgende stap.</p>
   </div>
 
   <div class="thread">
     <div class="step plain">
       <div class="side"><p class="verb">nulpunt</p><p class="eyebrow">Oefening 1</p></div>
       <div class="body">
-        <h3>iedereen typt dezelfde vraag</h3>
-        <p class="what">“Welke soorten verzekeringen zijn er?” Iedereen legt zijn antwoord naast dat van zijn buur.</p>
+        <h3>dezelfde vraag, drie keer</h3>
+        <p class="what">Meteen na tip 1, in blok 2: iedereen start Claude Code en vraagt eerst kaal “Welke soorten verzekeringen zijn er?”. Dan opnieuw, met voor wie en waarvoor: “Ik ben makelaar en mijn klant koopt een eerste huis. Welke verzekeringen heeft die nodig, en waarom?” Dan kiezen ze met <code>/model</code> een ander model en een andere inspanning, en stellen ze dezelfde vraag opnieuw. Ze leggen de antwoorden naast elkaar. Waarom dat model en die inspanning ertoe doen, legt blok 3 meteen daarna uit.</p>
         <div class="io">
-          <div><p class="eyebrow">Neemt mee</p><p class="none">Niets. Claude weet niets over jou.</p></div>
-          <div><p class="eyebrow">Levert op</p><p>Een algemene lijst, voor niemand in het bijzonder en zonder bron. Het vergelijkingspunt voor alles wat volgt.</p></div>
+          <div><p class="eyebrow">Neemt mee</p><p>Tip 1 (zeg erbij voor wie en waarvoor). Verder niets: Claude weet niets over jou.</p></div>
+          <div><p class="eyebrow">Levert op</p><p>Een algemene lijst, voor niemand in het bijzonder en zonder bron, een tweede antwoord dat past bij de klant, en hetzelfde met een ander model en een andere inspanning. Het vergelijkingspunt voor alles wat volgt.</p></div>
         </div>
       </div>
     </div>
@@ -159,9 +159,9 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
       <div class="side"><p class="verb">praten</p><p class="eyebrow">Oefening 2</p></div>
       <div class="body">
         <h3>één map voor alles: ai-os</h3>
-        <p class="what">Het principe: één hoofdmap <code>ai-os</code> voor al je projecten, met elk project in een eigen submap. Zet je later een <code>AGENTS.md</code> in die hoofdmap, dan kan elke AI-tool ze lezen. Je maakt de map <code>ai-os</code> en start er Claude Code in. Je vraagt Claude om in <code>CLAUDE.md</code> te zetten wie je bent, wat je doet en hoe je je antwoorden wilt: dat bestand staat in de hoofdmap en geldt voor elk project. Dan sluit je Claude met <code>/exit</code>, maak je de submap <code>training</code> en start je Claude daar. Je vraagt wat Claude over je weet: het leest de <code>CLAUDE.md</code> van de hoofdmap mee. Dat elke AI-tool een <code>AGENTS.md</code> leest, is niet getest in Claude Code bij Baloise.</p>
+        <p class="what">Meteen na tip 4, in blok 4. Het principe: één hoofdmap <code>ai-os</code> voor al je projecten, met elk project in een eigen submap. Zet je later een <code>AGENTS.md</code> in die hoofdmap, dan kan elke AI-tool ze lezen. Je sluit Claude uit oefening 1 met <code>/exit</code>, maakt de map <code>ai-os</code> en start er Claude Code in. Je vraagt Claude om in <code>CLAUDE.md</code> te zetten wie je bent, wat je doet en hoe je je antwoorden wilt: dat bestand staat in de hoofdmap en geldt voor elk project. Dan sluit je Claude met <code>/exit</code>, maak je de submap <code>training</code> en start je Claude daar. Je vraagt wat Claude over je weet: het leest de <code>CLAUDE.md</code> van de hoofdmap mee. Dat elke AI-tool een <code>AGENTS.md</code> leest, is niet getest in Claude Code bij Baloise.</p>
         <div class="io">
-          <div><p class="eyebrow">Neemt mee</p><p>Tip 5 (zet het in CLAUDE.md). Niemand uploadt iets.</p></div>
+          <div><p class="eyebrow">Neemt mee</p><p>Tip 4 (zet het in CLAUDE.md). Niemand uploadt iets.</p></div>
           <div><p class="eyebrow">Levert op</p><p>Een hoofdmap die in elk project zegt wie je bent, en een eerste project waarin alles vanaf nu getypt wordt.</p></div>
         </div>
       </div>
@@ -172,9 +172,9 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
       <div class="side"><p class="verb">praten</p><p class="eyebrow">Oefening 3</p></div>
       <div class="body">
         <h3>van vage vraag naar helder doel</h3>
-        <p class="what">Eerst kaal: maak een website over verzekeringen. Dan opnieuw, als makelaar: met een doel (een mooie website die je klanten de soorten verzekeringen uitlegt), het materiaal en waaraan je ziet dat het klaar is. Claude stelt eerst zelf vragen, één per keer.</p>
+        <p class="what">In blok 4, meteen na tip 5, helder doel en de drie dingen. Eerst kaal: maak een website over verzekeringen. Dan opnieuw, als makelaar: met een doel (een mooie website die je klanten de soorten verzekeringen uitlegt), het materiaal en waaraan je ziet dat het klaar is. Claude stelt eerst zelf vragen, één per keer.</p>
         <div class="io">
-          <div><p class="eyebrow">Neemt mee</p><p>De soorten verzekeringen uit oefening 1, tip 4 (één doel, één chat), tip 6 (laat AI eerst vragen stellen) en de drie dingen: doel, materiaal, klaar.</p></div>
+          <div><p class="eyebrow">Neemt mee</p><p>De soorten verzekeringen uit oefening 1, tip 3 (één doel, één chat), tip 5 (laat AI eerst vragen stellen) en de drie dingen: doel, materiaal, klaar.</p></div>
           <div><p class="eyebrow">Levert op</p><p>Twee antwoorden naast elkaar. Het tweede past bij de makelaar: de tekst voor één pagina, met per verzekering wat ze dekt en voor wie ze is.</p></div>
         </div>
       </div>
@@ -187,7 +187,7 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
         <h3>maak je prijslijst</h3>
         <p class="what">In hetzelfde gesprek vraag je eerst het plan voor een prijslijst per polis. Je stuurt het plan bij, en pas dan maakt Claude <code>prijslijst.csv</code>: per polis wat ze dekt, voor wie ze is en de premie per maand, met puntkomma’s zodat Excel het bestand met een dubbelklik opent. De prijzen zijn verzonnen: het zijn geen tarieven van Baloise. Je opent het bestand in Excel en kijkt of elke polis op een eigen rij staat.</p>
         <div class="io">
-          <div><p class="eyebrow">Neemt mee</p><p>De tekst uit oefening 3 en tip 8 (eerst het plan).</p></div>
+          <div><p class="eyebrow">Neemt mee</p><p>De tekst uit oefening 3 en tip 6 (eerst het plan).</p></div>
           <div><p class="eyebrow">Levert op</p><p>Eén bron voor de cijfers: <code>prijslijst.csv</code>. Elke vraag hierna noemt dat bestand.</p></div>
         </div>
       </div>
@@ -200,7 +200,7 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
         <h3>bouw je website</h3>
         <p class="what">Na <code>/clear</code> in je map: “Bouw een website over onze verzekeringen, als één html-bestand, met de prijzen uit prijslijst.csv.” Je opent het bestand in je browser en legt het naast de lijst: klopt elke prijs? Je stuurt één keer bij. De website heeft nog geen huisstijl: Claude kiest zelf hoe ze eruitziet. Je laat de pagina open staan.</p>
         <div class="io">
-          <div><p class="eyebrow">Neemt mee</p><p><code>prijslijst.csv</code> en tip 4.</p></div>
+          <div><p class="eyebrow">Neemt mee</p><p><code>prijslijst.csv</code> en tip 3.</p></div>
           <div><p class="eyebrow">Levert op</p><p>Een website als html-bestand, met de prijzen uit de lijst en zonder huisstijl.</p></div>
         </div>
       </div>
@@ -213,7 +213,7 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
         <h3>maak je huisstijl als skill</h3>
         <p class="what">Na <code>/clear</code>: “Maak een skill huisstijl, uit het design system op <code>https://github.com/helvetia-design/system</code>.” Dat is het design system van Baloise, in een openbare repo. Claude legt kleuren en lettertype vast. Je leest hem na en stuurt bij, en Claude bewaart hem als persoonlijke skill, voor al je mappen. Dan weer <code>/clear</code>: “Zet onze website in onze huisstijl.” Je herlaadt de pagina in je browser en ziet het verschil: dezelfde inhoud, nu in de stijl van Baloise. <code>CLAUDE.md</code> weet wat er over dit project vastligt, de skill hoe alles eruitziet wat je laat bouwen.</p>
         <div class="io">
-          <div><p class="eyebrow">Neemt mee</p><p>Je website uit oefening 5, het design system van Baloise op GitHub, de slide <code>skills</code> en tip 4 (één doel, één chat).</p></div>
+          <div><p class="eyebrow">Neemt mee</p><p>Je website uit oefening 5, het design system van Baloise op GitHub, de slide <code>skills</code> en tip 3 (één doel, één chat).</p></div>
           <div><p class="eyebrow">Levert op</p><p>Een skill met de stijl van Baloise, en dezelfde website ervoor en erna. Nog niet getest in Claude Code bij Baloise.</p></div>
         </div>
       </div>
@@ -226,7 +226,7 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
         <h3>maak een skill die je website bijwerkt</h3>
         <p class="what">Na <code>/clear</code>: “Maak in deze map een skill prijzen: die werkt onze website bij uit prijslijst.csv en verzint nooit een prijs.” Je leest hem na: staat erin waar de prijzen vandaan komen? Dan pas je één prijs aan in <code>prijslijst.csv</code>, typt <code>/clear</code> en vraagt: werk de website bij. Na herladen is alleen die prijs veranderd. Tot slot vraag je de prijs van een polis die niet in de lijst staat: Claude hoort te zeggen dat ze ontbreekt, en niets te verzinnen. De huisstijl is een skill van jou, voor al je mappen; de skill prijzen hoort bij dit project.</p>
         <div class="io">
-          <div><p class="eyebrow">Neemt mee</p><p>Je website, <code>prijslijst.csv</code>, de slide <code>skills</code> en tip 4.</p></div>
+          <div><p class="eyebrow">Neemt mee</p><p>Je website, <code>prijslijst.csv</code>, de slide <code>skills</code> en tip 3.</p></div>
           <div><p class="eyebrow">Levert op</p><p>Een tweede skill, en een website die de lijst volgt. Nog niet getest in Claude Code bij Baloise.</p></div>
         </div>
       </div>
@@ -237,9 +237,9 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
       <div class="side"><p class="verb">bouwen</p><p class="eyebrow">Oefening 8</p></div>
       <div class="body">
         <h3>bouw een rekentool: wat kost mijn pakket?</h3>
-        <p class="what">Weer <code>/clear</code>: één doel, één chat. Een interactief html-bestand voor de klant van de makelaar: zet polissen aan of uit en zie meteen het totaal per maand en per jaar, met de premies uit <code>prijslijst.csv</code>. De premies staan in het html-bestand zelf: verandert de lijst, dan vraag je Claude om de rekentool bij te werken. Je telt één pakket zelf na. Wie liever een rekentool voor zijn werk bouwt, doet dat hier.</p>
+        <p class="what">Meteen na het hoofdstuk vaste regels of AI: AI schrijft de tool, de tool rekent. Weer <code>/clear</code>: één doel, één chat. Een interactief html-bestand voor de klant van de makelaar: zet polissen aan of uit en zie meteen het totaal per maand en per jaar, met de premies uit <code>prijslijst.csv</code>. De premies staan in het html-bestand zelf: verandert de lijst, dan vraag je Claude om de rekentool bij te werken. Je telt één pakket zelf na. Wie liever een rekentool voor zijn werk bouwt, doet dat hier.</p>
         <div class="io">
-          <div><p class="eyebrow">Neemt mee</p><p><code>prijslijst.csv</code>, je huisstijl uit oefening 6, tip 3 (geef de formule), tip 4 en tip 6.</p></div>
+          <div><p class="eyebrow">Neemt mee</p><p><code>prijslijst.csv</code>, je huisstijl uit oefening 6, tip 7 (geef de formule), tip 3 en tip 5.</p></div>
           <div><p class="eyebrow">Levert op</p><p>Een rekentool die rekent met de premies uit de lijst.</p></div>
         </div>
       </div>
@@ -252,7 +252,7 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
         <h3>nu met je eigen werk</h3>
         <p class="what">Na <code>/clear</code>: “connect to azure devops”. Dan: welke work items staan op mijn naam, in een tabel. Daarna bouwt Claude een overzichtspagina van die work items, in de huisstijl, als html-bestand. Je legt de pagina naast de tabel. Claude leest alleen: er gaat niets naar Azure DevOps. Lukt de verbinding niet, dan vervalt de oefening: er komen geen verzonnen work items in de plaats.</p>
         <div class="io">
-          <div><p class="eyebrow">Neemt mee</p><p>Je huisstijl uit oefening 6, de slide <code>mcp</code>, tip 4 en tip 7 (geef toegang tot wat de taak nodig heeft).</p></div>
+          <div><p class="eyebrow">Neemt mee</p><p>Je huisstijl uit oefening 6, de slide <code>mcp</code>, tip 3 en tip 8 (geef toegang tot wat de taak nodig heeft).</p></div>
           <div><p class="eyebrow">Levert op</p><p>Een overzichtspagina van je eigen work items. Nog niet getest in Claude Code bij Baloise.</p></div>
         </div>
       </div>
@@ -275,8 +275,7 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
     <div class="side-t">
       <div><h3>regels, AI en een mens</h3><p class="why">AI stelt op, software rekent, een mens kijkt na.</p></div>
       <ol class="stops">
-        <li><p class="eyebrow">Blok 3</p><p>De vuistregel, en tip 3: vraag de formule, niet de uitkomst.</p></li>
-        <li><p class="eyebrow">Blok 6</p><p>AI schrijft de tool, de tool rekent, jij controleert.</p></li>
+        <li><p class="eyebrow">Blok 5</p><p>Vlak voor oefening 8: de vuistregel, AI schrijft de tool en de tool rekent, en tip 7: vraag de formule, niet de uitkomst.</p></li>
         <li><p class="eyebrow">Oefening 8</p><p>De rekentool rekent. Je telt één pakket na met de lijst ernaast.</p></li>
       </ol>
     </div>
@@ -295,7 +294,7 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
   <div class="sechead">
     <p class="eyebrow">Alles op een rij</p>
     <h2>elk moment, per blok<span class="dot">.</span></h2>
-    <p>In de volgorde van de deck, met de id van de slide. Blok 2, 3 en 5 en de bonus, blok 8, hebben geen oefening. Alle oefeningen in Claude staan in blok 7.</p>
+    <p>In de volgorde van de deck, met de id van de slide. Blok 3 en de bonus over prompt tot graph, blok 7, hebben geen oefening; in blok 6, de bonus over agents, staat de denkoefening. Oefening 1 staat in blok 2, meteen na tip 1, en oefening 2 en 3 in blok 4, meteen na tip 4 en na de drie dingen; de andere oefeningen in Claude staan in blok 5, elk meteen na de slides die ze uitleggen.</p>
     <p class="legend"><span><i class="tag do">oefening</i> de groep doet het zelf</span><span><i class="tag">demo</i> de groep kijkt of roept mee</span></p>
   </div>
 
@@ -308,10 +307,16 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
           <div class="c"><p class="eyebrow">Bouwt op</p><p class="none">Niets.</p></div>
           <div class="c"><p class="eyebrow">Gaat naar</p><p>De tijdlijn, de volgende slide, geeft het antwoord.</p></div>
         </div>
+      </div>
+    </div>
+
+    <div class="blok">
+      <div class="bh"><p class="num">02</p><p class="bt">wat is een LLM</p></div>
+      <div class="rows">
         <div class="row">
-          <div class="t"><i class="tag">peiling</i><b>wie gebruikte deze week AI voor het werk?</b><code>ai-in-je-dag</code></div>
-          <div class="c"><p class="eyebrow">Bouwt op</p><p class="none">Niets.</p></div>
-          <div class="c"><p class="eyebrow">Gaat naar</p><p>Twee voorbeelden op de flip-over.</p></div>
+          <div class="t"><i class="tag do">oefening</i><b>dezelfde vraag, drie keer</b><code>demo-twee-keer</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>De uitleg over voorspellen en tip 1, de slide ervoor.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Blok 3 legt uit waarom ze van model en inspanning wisselden. Het nulpunt: oefening 3 legt er een helder doel naast.</p></div>
         </div>
       </div>
     </div>
@@ -324,67 +329,62 @@ footer { border-top: 1px solid var(--rule-strong); padding-top: 20px; display: f
           <div class="c"><p class="eyebrow">Bouwt op</p><p class="none">Niets: de groep antwoordt uit eigen ervaring.</p></div>
           <div class="c"><p class="eyebrow">Gaat naar</p><p>Alleen twee van de vier oorzaken los je op met context: de opstap naar <code>CLAUDE.md</code>.</p></div>
         </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>één map voor alles: ai-os</b><code>oef-project</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Tip 4.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Alles wat de groep hierna typt.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>van vage vraag naar helder doel</b><code>oef-doel</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>De vraag uit oefening 1, tip 3, tip 5 en de drie dingen.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>De tekst gaat naar oefening 4, waar de prijslijst erbij komt.</p></div>
+        </div>
       </div>
     </div>
 
     <div class="blok">
-      <div class="bh"><p class="num">06</p><p class="bt">wat is een agent</p></div>
+      <div class="bh"><p class="num">05</p><p class="bt">aan de slag in Claude Code</p></div>
+      <div class="rows">
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>maak je prijslijst</b><code>oef-prijslijst</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Tip 6 (eerst het plan), de slide ervoor. Verder de tekst uit oefening 3 en tip 4.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p><code>prijslijst.csv</code> is de bron voor oefening 5, 7 en 8.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>bouw je website</b><code>demo-bouwen</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>De slide ervoor, <code>geen-code</code>: je hoeft niet te programmeren. Verder <code>prijslijst.csv</code> en tip 3.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>De website zonder huisstijl is het vergelijkingspunt voor oefening 6.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>maak je huisstijl als skill</b><code>oef-skill</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>De slide ervoor, <code>skills</code>. Verder je website, het design system van Baloise op GitHub en tip 3.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Dezelfde website in de stijl van Baloise, en daarna de rekentool en de overzichtspagina. Het verschil tussen CLAUDE.md en skill van de slide <code>vier-plaatsen</code>.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>maak een skill die je website bijwerkt</b><code>oef-bijwerken</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Je website, <code>prijslijst.csv</code>, de slide <code>skills</code> en tip 3.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Een website die de lijst volgt, en de rekentool op dezelfde lijst.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>bouw een rekentool: wat kost mijn pakket?</b><code>oef-rekentool</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>Het hoofdstuk vaste regels of AI, de slides ervoor: de vuistregel en tip 7. Verder dezelfde prijslijst, je huisstijl, tip 3 en tip 5.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Oefening 9, met je eigen werk.</p></div>
+        </div>
+        <div class="row">
+          <div class="t"><i class="tag do">oefening</i><b>nu met je eigen werk</b><code>oef-ado</code></div>
+          <div class="c"><p class="eyebrow">Bouwt op</p><p>De slides ervoor: <code>mcp</code> en tip 8. Verder je huisstijl uit oefening 6 en tip 3. Alleen als de verbinding werkt.</p></div>
+          <div class="c"><p class="eyebrow">Gaat naar</p><p>Het tipsoverzicht en de inventaris van use-cases.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blok">
+      <div class="bh"><p class="num">06</p><p class="bt">bonus: wat is een agent</p></div>
       <div class="rows">
         <div class="row">
           <div class="t"><i class="tag">denk mee</i><b>wat heeft een stagiair nodig?</b><code>denk-stagiair</code></div>
           <div class="c"><p class="eyebrow">Bouwt op</p><p class="none">Niets. Geef het antwoord niet zelf.</p></div>
           <div class="c"><p class="eyebrow">Gaat naar</p><p>Brein, context en tools, twee slides verder.</p></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="blok">
-      <div class="bh"><p class="num">07</p><p class="bt">aan de slag in Claude Code</p></div>
-      <div class="rows">
-        <div class="row">
-          <div class="t"><i class="tag do">oefening</i><b>iedereen typt dezelfde vraag</b><code>demo-twee-keer</code></div>
-          <div class="c"><p class="eyebrow">Bouwt op</p><p>De uitleg over voorspellen in blok 2.</p></div>
-          <div class="c"><p class="eyebrow">Gaat naar</p><p>Het nulpunt: oefening 3 legt er een helder doel naast.</p></div>
-        </div>
-        <div class="row">
-          <div class="t"><i class="tag do">oefening</i><b>één map voor alles: ai-os</b><code>oef-project</code></div>
-          <div class="c"><p class="eyebrow">Bouwt op</p><p>Tip 5.</p></div>
-          <div class="c"><p class="eyebrow">Gaat naar</p><p>Alles wat de groep hierna typt.</p></div>
-        </div>
-        <div class="row">
-          <div class="t"><i class="tag do">oefening</i><b>van vage vraag naar helder doel</b><code>oef-doel</code></div>
-          <div class="c"><p class="eyebrow">Bouwt op</p><p>De vraag uit oefening 1, tip 4, tip 6 en de drie dingen.</p></div>
-          <div class="c"><p class="eyebrow">Gaat naar</p><p>De tekst gaat naar oefening 4, waar de prijslijst erbij komt.</p></div>
-        </div>
-        <div class="row">
-          <div class="t"><i class="tag do">oefening</i><b>maak je prijslijst</b><code>oef-prijslijst</code></div>
-          <div class="c"><p class="eyebrow">Bouwt op</p><p>De tekst uit oefening 3, tip 5 en tip 8.</p></div>
-          <div class="c"><p class="eyebrow">Gaat naar</p><p><code>prijslijst.csv</code> is de bron voor oefening 5, 7 en 8.</p></div>
-        </div>
-        <div class="row">
-          <div class="t"><i class="tag do">oefening</i><b>bouw je website</b><code>demo-bouwen</code></div>
-          <div class="c"><p class="eyebrow">Bouwt op</p><p><code>prijslijst.csv</code> en tip 4.</p></div>
-          <div class="c"><p class="eyebrow">Gaat naar</p><p>De website zonder huisstijl is het vergelijkingspunt voor oefening 6.</p></div>
-        </div>
-        <div class="row">
-          <div class="t"><i class="tag do">oefening</i><b>maak je huisstijl als skill</b><code>oef-skill</code></div>
-          <div class="c"><p class="eyebrow">Bouwt op</p><p>Je website, het design system van Baloise op GitHub, de slide <code>skills</code> en tip 4.</p></div>
-          <div class="c"><p class="eyebrow">Gaat naar</p><p>Dezelfde website in de stijl van Baloise, en daarna de rekentool en de overzichtspagina. Het verschil tussen CLAUDE.md en skill van de slide <code>vier-plaatsen</code>.</p></div>
-        </div>
-        <div class="row">
-          <div class="t"><i class="tag do">oefening</i><b>maak een skill die je website bijwerkt</b><code>oef-bijwerken</code></div>
-          <div class="c"><p class="eyebrow">Bouwt op</p><p>Je website, <code>prijslijst.csv</code>, de slide <code>skills</code> en tip 4.</p></div>
-          <div class="c"><p class="eyebrow">Gaat naar</p><p>Een website die de lijst volgt, en de rekentool op dezelfde lijst.</p></div>
-        </div>
-        <div class="row">
-          <div class="t"><i class="tag do">oefening</i><b>bouw een rekentool: wat kost mijn pakket?</b><code>oef-rekentool</code></div>
-          <div class="c"><p class="eyebrow">Bouwt op</p><p>Dezelfde prijslijst, je huisstijl, tip 3, tip 4 en tip 6.</p></div>
-          <div class="c"><p class="eyebrow">Gaat naar</p><p>Oefening 9, met je eigen werk.</p></div>
-        </div>
-        <div class="row">
-          <div class="t"><i class="tag do">oefening</i><b>nu met je eigen werk</b><code>oef-ado</code></div>
-          <div class="c"><p class="eyebrow">Bouwt op</p><p>Je huisstijl uit oefening 6, de slide <code>mcp</code>, tip 4 en tip 7. Alleen als de verbinding werkt.</p></div>
-          <div class="c"><p class="eyebrow">Gaat naar</p><p>Het tipsoverzicht en de inventaris van use-cases.</p></div>
         </div>
       </div>
     </div>

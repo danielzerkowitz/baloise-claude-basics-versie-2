@@ -4,14 +4,10 @@ window.NOTITIES = {
   'hoe-lang': [
     'Geef het antwoord nog niet: het komt op de tijdlijn.'
   ],
-  'ai-in-je-dag': [
-    'Noteer hun voorbeelden op de flip-over.',
-    'Niemand? Vraag wat hen tegenhoudt.'
-  ],
   'demo-twee-keer': [
-    'Laat iedereen eerst Haiku kiezen.',
-    'Eerst uit het geheugen.',
-    'Pas nu de vraag aan en zet erbij: met bronnen.'
+    'Eerst kaal, dan met voor wie en waarvoor: tip 1.',
+    'Model en inspanning: nog niet uitleggen waarom, dat doet blok 3.',
+    'Test vooraf hoe /model het model en de inspanning toont bij Baloise.'
   ],
   'regels-of-ai': [
     'Deterministisch tegenover probabilistisch.',
@@ -38,7 +34,7 @@ window.NOTITIES = {
     'Laat de flip-over staan: je wijst er straks naar.'
   ],
   'oef-prijslijst': [
-    'Eerst het plan, dan pas uitvoeren (tip 8).',
+    'Eerst het plan, dan pas uitvoeren (tip 6).',
     'Verzonnen prijzen: geen tarieven van Baloise.',
     'Vangnet: props/voorbeeld-prijslijst.csv.'
   ],
