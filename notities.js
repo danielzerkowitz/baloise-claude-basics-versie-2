@@ -25,33 +25,23 @@ window.NOTITIES = {
     'AGENTS.md: niet getest in Claude Code bij Baloise.'
   ],
   'oef-doel': [
-    'Eerst de kale vraag, zonder doel, materiaal of klaar.',
-    'Klik pas als ze zelf geprobeerd hebben.',
-    'Wij zijn makelaar: het doel is een mooie website.'
+    'Eerst de kale vraag, zonder doel, materiaal of klaar. Klik pas als ze zelf geprobeerd hebben.',
+    'Verzonnen prijzen, geen tarieven van Baloise. Vangnet: props/voorbeeld-prijslijst.csv.',
+    'Na de vragen maakt Claude prijslijst.csv: open hem in Excel, elke polis een eigen rij?'
   ],
   'denk-stagiair': [
     'Geef het antwoord niet zelf.',
     'Laat de flip-over staan: je wijst er straks naar.'
   ],
-  'oef-prijslijst': [
-    'Eerst het plan, dan pas uitvoeren (tip 6).',
-    'Verzonnen prijzen: geen tarieven van Baloise.',
-    'Vangnet: props/voorbeeld-prijslijst.csv.'
-  ],
   'demo-bouwen': [
-    '/clear in de map: je plakt niets.',
-    'Nog geen huisstijl: die komt in de volgende oefening.',
-    'Laat de pagina open in de browser: straks zie je het verschil.'
+    'Eerst het plan, dan pas bouwen (tip 6).',
+    'Prijslijst en huisstijl liggen klaar: je plakt niets.',
+    'Klopt een prijs niet? Leg de pagina naast prijslijst.csv.'
   ],
   'oef-skill': [
     'CLAUDE.md: wie je bent. Skill: de stijl van alles wat je laat bouwen.',
     'Kan Claude de repo niet lezen? Vangnet: de kleuren en het lettertype uit ds/baloise/tokens.json.',
-    'Het verschil na herladen is het moment. Niet getest in Claude Code bij Baloise.'
-  ],
-  'oef-bijwerken': [
-    'Twee skills: huisstijl is van jou, prijzen is van dit project.',
-    'Eén bron voor de cijfers: de lijst verandert, de website volgt.',
-    'Verzint Claude toch een prijs? Lees de regel in de skill na.'
+    'De website komt pas in oefening 5, al in deze huisstijl. Niet getest in Claude Code bij Baloise.'
   ],
   'oef-rekentool': [
     'Zeg "als één html-bestand": anders komt er een spreadsheet of een script.',

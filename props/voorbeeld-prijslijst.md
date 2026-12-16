@@ -1,6 +1,6 @@
 # Prijslijst per polis (fictief)
 
-Acht fictieve polissen met een verzonnen premie per maand, in euro. Het zijn geen tarieven van Baloise. Vangnet voor oefening 4 tot 8: wie geen bruikbare prijslijst heeft, zet `props/voorbeeld-prijslijst.csv` als `prijslijst.csv` in zijn map `training`. Dat bestand heeft dezelfde rijen, met puntkomma's, en opent met een dubbelklik in Excel. De verwachte uitkomsten staan onderaan.
+Acht fictieve polissen met een verzonnen premie per maand, in euro. Het zijn geen tarieven van Baloise. Vangnet voor oefening 3 tot 6: wie geen bruikbare prijslijst heeft, zet `props/voorbeeld-prijslijst.csv` als `prijslijst.csv` in zijn map `training`. Dat bestand heeft dezelfde rijen, met puntkomma's, en opent met een dubbelklik in Excel. De verwachte uitkomsten staan onderaan.
 
 | Polis | Soort | Wat ze dekt | Voor wie | Premie per maand |
 | --- | --- | --- | --- | --- |
